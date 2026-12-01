@@ -2,7 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHeader from '../components/PageHeader.astro';
 import SectionHeading from '../components/SectionHeading.astro';
-import Photo from '../components/Photo.astro';
+import { Picture } from 'astro:assets';
 import VideoCard from '../components/VideoCard.astro';
 import { useI18n } from '../i18n';
 import posterRunway from '../assets/media/posters/runway.jpg';
@@ -33,11 +33,40 @@ const chapters = [
 ];
 ---
 
-<BaseLayout title={s.title} description={s.description} ogImage={stills[3]}>
+<BaseLayout title={s.title} description={s.description} ogImage={stills[16]}>
   <div class="container">
     <PageHeader title={s.title} intro={s.intro} breadcrumb={[{ label: t.common.home, href: l('/') }, { label: s.title }]} />
     <p class="show__details">{s.details}</p>
   </div>
+
+  <!-- Esencija: the concept -->
+  <section class="section concept" aria-labelledby="concept-title">
+    <div class="container">
+      <SectionHeading eyebrow={s.conceptEyebrow} title={s.conceptTitle} id="concept-title" />
+      <div class="concept__grid">
+        <div class="concept__intro">
+          <p class="concept__lead">{s.conceptText}</p>
+          <p class="concept__values">{s.values.join(' · ')}</p>
+          <div class="concept__progress" aria-hidden="true">
+            <span class="concept__now" data-act-now>I</span>
+            <span class="concept__of">/ V</span>
+            <span class="concept__bar"><span data-act-bar></span></span>
+          </div>
+        </div>
+        <ol role="list" class="acts" data-acts>
+          {s.acts.map((act, i) => (
+            <li class="act" data-n={['I', 'II', 'III', 'IV', 'V'][i]}>
+              <span class="act__n">{['I', 'II', 'III', 'IV', 'V'][i]}</span>
+              <div>
+                <h3 class="act__title">{act.title}</h3>
+                <p class="act__text">{act.text}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  </section>
 
   <!-- The show: runway, program, backstage -->
   <section class="section show-films" aria-labelledby="show-films-title">
@@ -56,10 +85,40 @@ const chapters = [
       <ul role="list" class="gallery">
         {stills.map((img, i) => (
           <li>
-            <Photo src={img} alt={s.stillAlt[i] ?? s.galleryTitle} ratio="9/16" tone="sand-2" sizes="(min-width: 1024px) 25vw, 50vw" widths={[360, 540, 720, 900]} />
+            <Picture
+              src={img}
+              alt={s.stillAlt[i] ?? s.galleryTitle}
+              formats={['webp']}
+              fallbackFormat="webp"
+              widths={[400, 600, 800, 1200].filter((w) => w <= img.width)}
+              sizes="(min-width: 1024px) 31vw, 50vw"
+              loading="lazy"
+              class="gallery__img"
+            />
           </li>
         ))}
       </ul>
+    </div>
+  </section>
+
+  <!-- About, credits, charity -->
+  <section class="section credits" aria-labelledby="credits-title">
+    <div class="container credits__grid">
+      <div>
+        <h2 class="credits__h">{s.authorTitle}</h2>
+        <p class="credits__text">{s.authorText}</p>
+        <h2 class="credits__h credits__h--gap">{s.charityTitle}</h2>
+        <p class="credits__text">{s.charityText}</p>
+      </div>
+      <div>
+        <h2 id="credits-title" class="credits__h">{s.creditsTitle}</h2>
+        <dl class="credits__list">
+          {s.credits.map((c) => (
+            <div><dt>{c.name}</dt><dd>{c.role}</dd></div>
+          ))}
+        </dl>
+        <p class="credits__note">{s.makeup}</p>
+      </div>
     </div>
   </section>
 
@@ -102,10 +161,210 @@ const chapters = [
     gap: 24px;
   }
 
-  .gallery {
+  .concept {
+    border-top: 1px solid var(--sand-2);
+  }
+  .concept__grid {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: clamp(40px, 6vw, 104px);
+    align-items: start;
+  }
+  .concept__lead {
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-size: clamp(22px, 2vw, 27px);
+    line-height: 1.45;
+  }
+  .concept__values {
+    margin-top: 28px;
+    font-size: 12px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  /* Left column stays put while the five acts scroll past on the right */
+  .concept__intro {
+    position: sticky;
+    top: 132px;
+  }
+  .concept__progress {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin-top: 48px;
+  }
+  .concept__now {
+    min-width: 2.2ch;
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-size: 64px;
+    line-height: 1;
+    color: var(--gold-text);
+    transition: opacity 0.35s ease;
+  }
+  .concept__now.is-changing {
+    opacity: 0;
+  }
+  .concept__of {
+    font-family: var(--font-display);
+    font-size: 22px;
+    color: var(--muted);
+  }
+  .concept__bar {
+    position: relative;
+    flex: 1;
+    max-width: 200px;
+    height: 1px;
+    margin-left: 14px;
+    align-self: center;
+    background: var(--sand-2);
+  }
+  .concept__bar span {
+    position: absolute;
+    inset: 0;
+    background: var(--gold-text);
+    transform: scaleX(0.2);
+    transform-origin: left;
+    transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .acts {
+    display: grid;
+  }
+  .act {
+    position: relative;
+    display: grid;
+    grid-template-columns: 88px 1fr;
     gap: 16px;
+    padding-block: clamp(40px, 7vh, 72px);
+    border-top: 1px solid var(--sand-2);
+  }
+  .act:last-child {
+    border-bottom: 1px solid var(--sand-2);
+  }
+  /* Gold line that draws across the top of the act being read */
+  .act::before {
+    content: '';
+    position: absolute;
+    top: -1px;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: var(--gold-text);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .act__n {
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-size: 44px;
+    line-height: 1;
+    color: var(--muted);
+    transition: color 0.6s ease;
+  }
+  .act__title {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(28px, 2.6vw, 36px);
+    line-height: 1.15;
+  }
+  .act__text {
+    max-width: 520px;
+    margin-top: 12px;
+    font-size: 17px;
+    line-height: 1.65;
+    color: var(--text-2);
+  }
+
+  /* Animated states, only once the script runs (without JS all acts are simply visible) */
+  .acts.is-live .act > * {
+    opacity: 0;
+    transform: translateY(28px);
+    transition:
+      opacity 0.9s ease,
+      transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .acts.is-live .act > div {
+    transition-delay: 0.12s;
+  }
+  .acts.is-live .act.is-in > * {
+    opacity: 0.35;
+    transform: none;
+  }
+  .acts.is-live .act.is-active > * {
+    opacity: 1;
+  }
+  .acts.is-live .act.is-active::before {
+    transform: scaleX(1);
+  }
+  .acts.is-live .act.is-active .act__n {
+    color: var(--gold-text);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .acts.is-live .act > *,
+    .act::before,
+    .concept__bar span {
+      transition: none;
+    }
+    .acts.is-live .act > * {
+      transform: none;
+    }
+  }
+
+  /* Masonry: every photo keeps its own shape (portrait and landscape mixed) */
+  .gallery {
+    columns: 3;
+    column-gap: 16px;
+  }
+  .gallery li {
+    break-inside: avoid;
+    margin-bottom: 16px;
+    background: var(--sand-2);
+  }
+  .gallery :global(.gallery__img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .credits__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(40px, 6vw, 104px);
+    align-items: start;
+  }
+  .credits__h {
+    margin-bottom: 18px;
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-size: clamp(30px, 2.8vw, 38px);
+    line-height: 1.15;
+  }
+  .credits__h--gap {
+    margin-top: 48px;
+  }
+  .credits__text {
+    max-width: 560px;
+    font-size: 17px;
+    color: var(--text-2);
+  }
+  .credits__list div {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 2px 24px;
+    padding-block: 11px;
+    border-top: 1px solid var(--sand-2);
+  }
+  .credits__list dd {
+    color: var(--muted);
+    font-size: 15px;
+  }
+  .credits__note {
+    margin-top: 18px;
+    font-size: 15px;
+    color: var(--muted);
   }
 
   .story {
@@ -136,7 +395,17 @@ const chapters = [
 
   @media (max-width: 1023px) {
     .gallery {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      columns: 2;
+    }
+    .concept__grid,
+    .credits__grid {
+      grid-template-columns: 1fr;
+    }
+    .concept__intro {
+      position: static;
+    }
+    .concept__progress {
+      display: none;
     }
   }
   @media (max-width: 767px) {
@@ -159,10 +428,64 @@ const chapters = [
       font-size: 20px;
     }
     .gallery {
-      gap: 10px;
+      column-gap: 10px;
+    }
+    .gallery li {
+      margin-bottom: 10px;
+    }
+    .act {
+      grid-template-columns: 52px 1fr;
+      padding-block: 32px;
+    }
+    .act__n {
+      font-size: 32px;
     }
     .story__grid {
       grid-template-columns: 1fr;
     }
   }
 </style>
+
+<script>
+  // Five acts: fade each one in as it arrives, light up the one in the middle of the screen,
+  // and keep the pinned counter on the left (I / V) in step.
+  const list = document.querySelector<HTMLElement>("[data-acts]");
+  const now = document.querySelector<HTMLElement>("[data-act-now]");
+  const bar = document.querySelector<HTMLElement>("[data-act-bar]");
+  if (list && "IntersectionObserver" in window) {
+    const acts = [...list.querySelectorAll<HTMLElement>(".act")];
+    list.classList.add("is-live");
+    const reveal = new IntersectionObserver(
+      (entries) => entries.forEach((e) => {
+        if (e.isIntersecting) {
+          e.target.classList.add("is-in");
+          reveal.unobserve(e.target);
+        }
+      }),
+      { rootMargin: "0px 0px -12% 0px" },
+    );
+    const setActive = (act: HTMLElement) => {
+      if (act.classList.contains("is-active")) return;
+      acts.forEach((a) => a.classList.toggle("is-active", a === act));
+      act.classList.add("is-in");
+      const i = acts.indexOf(act);
+      if (bar) bar.style.transform = `scaleX(${(i + 1) / acts.length})`;
+      if (now && now.textContent !== act.dataset.n) {
+        now.classList.add("is-changing");
+        setTimeout(() => {
+          now.textContent = act.dataset.n ?? "";
+          now.classList.remove("is-changing");
+        }, 250);
+      }
+    };
+    const focus = new IntersectionObserver(
+      (entries) => entries.forEach((e) => e.isIntersecting && setActive(e.target as HTMLElement)),
+      { rootMargin: "-45% 0px -45% 0px" },
+    );
+    acts.forEach((a) => {
+      reveal.observe(a);
+      focus.observe(a);
+    });
+    setActive(acts[0]);
+  }
+</script>

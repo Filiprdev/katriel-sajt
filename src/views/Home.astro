@@ -12,7 +12,7 @@ import { site } from '../../config/site';
 import { useI18n } from '../i18n';
 import VideoCard from '../components/VideoCard.astro';
 import runwayPoster from '../assets/media/posters/backstage.jpg';
-import runwayStill from '../assets/media/show/show-04.jpg';
+import runwayStill from '../assets/media/runway-home.jpg';
 import cover from '../assets/brand/cover_katriel.jpg';
 import coverMobile from '../assets/brand/cover_katriel-mobile.jpg';
 import crown from '../assets/brand/crown-black.png';
@@ -193,7 +193,7 @@ const collections = await getProductCollections();
         <a class="btn btn--light" href={l('/fashion-show/')}>{h.runwayLink}</a>
       </div>
       <div class="runway__media">
-        <Photo src={runwayStill} alt={t.show.stillAlt[3]} ratio="9/16" sizes="(min-width: 900px) 30vw, 50vw" />
+        <Photo src={runwayStill} alt={t.show.homeStillAlt} ratio="9/16" sizes="(min-width: 900px) 30vw, 50vw" />
         <VideoCard src="/media/show/backstage.mp4" poster={runwayPoster} title={t.show.backstage} hideCaption />
       </div>
     </div>
