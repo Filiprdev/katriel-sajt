@@ -1,0 +1,210 @@
+---
+/**
+ * Editorial block for categories without products yet (bridal, kids): intro, optional advice + quote,
+ * and a masonry gallery from src/assets/media/<kind>/ (photos sorted by file name: 01-…, 02-…).
+ */
+import { Picture } from 'astro:assets';
+import Icon from './Icon.astro';
+import { useI18n } from '../i18n';
+
+interface Props {
+  kind: 'bridal' | 'kids';
+}
+const { kind } = Astro.props;
+const { t, l } = useI18n(Astro);
+
+const all = import.meta.glob<{ default: ImageMetadata }>('../assets/media/{bridal,kids}/*.jpg', { eager: true });
+const photos = Object.entries(all)
+  .filter(([p]) => p.includes(`/${kind}/`))
+  .sort(([a], [b]) => a.localeCompare(b))
+  .map(([, m]) => m.default);
+
+const b = t.shop.bridal;
+const k = t.shop.kids;
+const copy = kind === 'bridal' ? b : k;
+---
+
+<section class="story" aria-labelledby={`${kind}-story-title`}>
+  <div class="story__head">
+    <div>
+      <p class="eyebrow">{copy.eyebrow}</p>
+      <h2 id={`${kind}-story-title`} class="story__title">{copy.title}</h2>
+    </div>
+    <div>
+      <p class="story__text">{copy.text}</p>
+      <div class="story__links">
+        <a class="btn btn--primary" href={l('/contact/')}>{copy.cta}</a>
+        {kind === 'bridal' && (
+          <a class="link-more" href={`${l('/press/')}#vogue-article`}>{b.vogue}<Icon name="arrow" size={18} /></a>
+        )}
+      </div>
+    </div>
+  </div>
+
+  {kind === 'bridal' && (
+    <div class="advice">
+      <blockquote class="advice__quote">
+        <p>“{b.quote}”</p>
+        <footer>{b.quoteBy}</footer>
+      </blockquote>
+      <div>
+        <h3 class="advice__title">{b.adviceTitle}</h3>
+        <dl class="advice__list">
+          {b.advice.map((a) => (
+            <div><dt>{a.k}</dt><dd>{a.v}</dd></div>
+          ))}
+        </dl>
+        <p class="advice__source">{b.adviceSource}</p>
+      </div>
+    </div>
+  )}
+
+  <ul role="list" class:list={['story__gallery', { 'story__gallery--small': photos.length < 6 }]}>
+    {photos.map((img, i) => (
+      <li>
+        <Picture
+          src={img}
+          alt={copy.alts[i] ?? copy.title}
+          formats={['webp']}
+          fallbackFormat="webp"
+          widths={[400, 600, 800, 1200].filter((w) => w <= img.width)}
+          sizes="(min-width: 1024px) 31vw, 50vw"
+          loading={i < 3 ? 'eager' : 'lazy'}
+          class="story__img"
+        />
+      </li>
+    ))}
+  </ul>
+  <p class="story__credit">{copy.credit}</p>
+</section>
+
+<style>
+  .story {
+    padding-bottom: var(--section-y);
+  }
+  .story__head {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: clamp(32px, 5vw, 88px);
+    align-items: end;
+    padding-block: 40px 56px;
+  }
+  .story__title {
+    margin-top: 14px;
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-size: clamp(36px, 4vw, 56px);
+    line-height: 1.05;
+  }
+  .story__text {
+    max-width: 560px;
+    font-size: 18px;
+    line-height: 1.65;
+    color: var(--text-2);
+  }
+  .story__links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px 32px;
+    margin-top: 28px;
+  }
+
+  .advice {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: clamp(32px, 5vw, 88px);
+    align-items: start;
+    margin-bottom: 64px;
+    padding-block: 48px;
+    border-block: 1px solid var(--sand-2);
+  }
+  .advice__quote p {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 300;
+    font-size: clamp(26px, 2.6vw, 36px);
+    line-height: 1.3;
+  }
+  .advice__quote footer {
+    margin-top: 16px;
+    font-size: 12px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold-text);
+  }
+  .advice__title {
+    margin-bottom: 12px;
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .advice__list div {
+    display: grid;
+    grid-template-columns: minmax(130px, 2fr) 5fr;
+    gap: 4px 24px;
+    padding-block: 14px;
+    border-top: 1px solid var(--sand-2);
+  }
+  .advice__list dt {
+    font-family: var(--font-display);
+    font-size: 21px;
+    line-height: 1.3;
+  }
+  .advice__list dd {
+    font-size: 16px;
+    color: var(--text-2);
+  }
+  .advice__source {
+    margin-top: 14px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  /* Masonry: every photo keeps its own shape */
+  .story__gallery {
+    columns: 3;
+    column-gap: 16px;
+  }
+  .story__gallery--small {
+    columns: 2;
+  }
+  .story__gallery li {
+    break-inside: avoid;
+    margin-bottom: 16px;
+    background: var(--sand);
+  }
+  .story :global(.story__img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .story__credit {
+    margin-top: 8px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  @media (max-width: 899px) {
+    .story__head,
+    .advice {
+      grid-template-columns: 1fr;
+      align-items: start;
+    }
+  }
+  @media (max-width: 767px) {
+    .story__gallery,
+    .story__gallery--small {
+      columns: 2;
+      column-gap: 10px;
+    }
+    .story__gallery li {
+      margin-bottom: 10px;
+    }
+    .advice__list div {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

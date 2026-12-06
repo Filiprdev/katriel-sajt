@@ -73,9 +73,9 @@ const entries: Entry[] = [
     source: 'poznati/milica_pavlovic.mov',
   },
   {
-    id: 'dara-bubamara', name: 'Dara Bubamara', category: 'singer', photos: [poster('dara-bubamara')],
+    id: 'dara-bubamara', name: 'Dara Bubamara', category: 'singer',
     videos: [video('dara-bubamara', '16/9', 'worn-by')],
-    source: 'poznati/dara_bubaamara.mp4',
+    source: 'poznati/dara_bubaamara.mp4; photos: saradnje_2 (2026-12-06) #23, #21, #26, #24',
   },
   { id: 'lena-kovacevic', name: 'Lena Kovačević', category: 'singer', source: 'lena_kovacevic_singer, lena_kovacevic2_singer, lenaKovacevic_singer3' },
   { id: 'lena-stamenkovic', name: 'Lena Stamenković', category: 'singer', source: 'lena_stamenkovic_singer, lena_stamenkovic_singer5' },
@@ -100,6 +100,15 @@ const entries: Entry[] = [
     source: 'tea_tairovic_singer.mov',
   },
 
+  {
+    id: 'mina-heart', name: 'Mina Heart', category: 'singer',
+    source: 'saradnje_2 #19 (crystal tears), saradnje #13 (crystal bra)',
+  },
+  {
+    id: 'hurricane', name: 'Hurricane', category: 'singer',
+    source: 'hurricane_pevacice_saradnja (all 5)',
+  },
+
   // Actors
   { id: 'jelena-gavrilovic', name: 'Jelena Gavrilović', category: 'actor', home: 2, source: 'jelena_gavrilovic_actress2, jelena_gavrilovic' },
 
@@ -108,6 +117,18 @@ const entries: Entry[] = [
     id: 'sajsi-mc', name: 'Sajsi MC', category: 'rapper', home: 3,
     videos: [video('sajsi-mc', '3/4')],
     source: 'sajsi_mc_rapper.mp4, sajsi_mc_rapper1.mp4',
+  },
+
+  // Influencers
+  {
+    id: 'andjela-curcic', name: 'Anđela Ćurčić', category: 'influencer',
+    source: 'saradnje #1-#6 (crystal jumpsuit; #2-#6 were HEIC)',
+  },
+
+  // Models
+  {
+    id: 'ljubica-rajkovic', name: 'Ljubica Rajković', category: 'model',
+    source: 'miss_evrope_naslovna (Vogueria Life cover, August 2020)',
   },
 
   // Not named yet: the client needs to tell us who these are and what they do.

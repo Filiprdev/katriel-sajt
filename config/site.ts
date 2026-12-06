@@ -36,7 +36,7 @@ export const site = {
   press: {
     publication: 'Vogue',
     photographer: { name: 'Paspartu Photography', href: 'https://www.paspartuphotography.com', instagram: 'paspartu_photography' },
-    alsoSeenIn: ['Press Serbia', 'Shine Magazine', 'Pink TV', 'Red TV', 'Stories Within Us'],
+    alsoSeenIn: ['Vogueria Life', 'Press Serbia', 'Shine Magazine', 'Pink TV', 'Red TV', 'Stories Within Us'],
   },
 
   /** Articles on /press/. The title stays in the article's original language. */

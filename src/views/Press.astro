@@ -8,6 +8,13 @@ import CelebritiesStrip from '../components/CelebritiesStrip.astro';
 import Photo from '../components/Photo.astro';
 import voguePage from '../assets/press/vogue-page.jpg';
 import vogueDetail from '../assets/press/vogue-detail.jpg';
+import weddingPage from '../assets/press/wedding-magazine-page.jpg';
+import weddingAd from '../assets/press/wedding-magazine-ad.jpg';
+import vogueriaCover from '../assets/press/vogueria-life-cover.jpg';
+import pennaAtelier from '../assets/media/collabs/penna-atelier-1.jpg';
+import nikolaVelikovic from '../assets/media/collabs/nikola-velikovic-1.jpg';
+import alinaHernandez from '../assets/media/bridal/02-dock-twirl.jpg';
+import littleSoul from '../assets/media/kids/01-little-soul.jpg';
 import InterviewCard from '../components/InterviewCard.astro';
 import { interviews } from '../data/interviews';
 import { site } from '../../config/site';
@@ -17,6 +24,12 @@ const { t, l, lang } = useI18n(Astro);
 const p = t.press;
 const v = p.vogue;
 const shooter = site.press.photographer;
+const collabs = [
+  { name: 'Penna Atelier', image: pennaAtelier, text: p.collabs.penna },
+  { name: 'Nikola Veliković', role: p.roles.designer, image: nikolaVelikovic, text: p.collabs.velikovic },
+  { name: 'Alina Hernandez', image: alinaHernandez, text: p.collabs.alina, link: { href: l('/shop/bridal/'), label: p.seeBridal } },
+  { name: 'Little Soul by Sonja', role: p.roles.photographer, image: littleSoul, text: p.collabs.littleSoul, link: { href: l('/shop/kids/'), label: p.seeKids } },
+];
 const FIRST = 6; // interviews visible before "Show all"
 const formatDate = (iso: string) =>
   new Intl.DateTimeFormat(intlLocale[lang], { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(iso));
@@ -75,6 +88,44 @@ const formatDate = (iso: string) =>
             <h3 class="article__title" lang="sr">„{a.title}”</h3>
             <p class="article__summary">{p.articleSummary}</p>
             <a class="link-more" href={a.href} rel="noopener" target="_blank">{p.readArticle}<Icon name="arrow" size={18} /></a>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="press-page__block print" aria-labelledby="print-title">
+      <h2 id="print-title" class="press-page__title">{p.inPrintTitle}</h2>
+      <div class="print__grid">
+        <article class="print__item print__item--wide">
+          <div class="print__pages">
+            <Photo src={weddingPage} alt={p.weddingMag.pageAlt} ratio="3/4" sizes="(min-width: 1024px) 22vw, 50vw" widths={[360, 540, 720, 1080]} />
+            <Photo src={weddingAd} alt={p.weddingMag.adAlt} ratio="3/4" sizes="(min-width: 1024px) 22vw, 50vw" widths={[360, 540, 720, 1080]} />
+          </div>
+          <p class="article__meta">{p.weddingMag.publication}</p>
+          <h3 class="article__title" lang="sr">„{p.weddingMag.title}”</h3>
+          <p class="article__summary">{p.weddingMag.summary}</p>
+          <a class="link-more" href={l('/shop/bridal/')}>{p.seeBridal}<Icon name="arrow" size={18} /></a>
+        </article>
+        <article class="print__item">
+          <Photo src={vogueriaCover} alt={p.vogueria.alt} ratio="4/5" sizes="(min-width: 1024px) 30vw, 100vw" widths={[360, 540, 720, 1080]} />
+          <p class="article__meta">{p.vogueria.publication}</p>
+          <h3 class="article__title">{p.vogueria.title}</h3>
+          <p class="article__summary">{p.vogueria.summary}</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="press-page__block collabs" aria-labelledby="collabs-title">
+      <h2 id="collabs-title" class="press-page__title">{p.collabsTitle}</h2>
+      <p class="collabs__intro">{p.collabsIntro}</p>
+      <ul role="list" class="collabs__grid">
+        {collabs.map((c) => (
+          <li class="collab">
+            <Photo src={c.image} alt={p.collabAlt(c.name)} ratio="4/5" sizes="(min-width: 1024px) 23vw, 50vw" widths={[360, 540, 720]} />
+            {c.role && <p class="article__meta">{c.role}</p>}
+            <h3 class="collab__name">{c.name}</h3>
+            <p class="collab__text">{c.text}</p>
+            {c.link && <a class="link-more" href={c.link.href}>{c.link.label}<Icon name="arrow" size={18} /></a>}
           </li>
         ))}
       </ul>
@@ -232,6 +283,73 @@ const formatDate = (iso: string) =>
   @media (max-width: 899px) {
     .vogue {
       grid-template-columns: 1fr;
+    }
+  }
+
+  .print__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: 48px 32px;
+    align-items: start;
+  }
+  .print__item {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .print__item > :global(.photo),
+  .print__pages {
+    width: 100%;
+    margin-bottom: 10px;
+  }
+  .print__pages {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .print,
+  .collabs {
+    margin-top: var(--section-y);
+  }
+  .collabs__intro {
+    max-width: 640px;
+    margin: -12px 0 36px;
+    font-size: 17px;
+    color: var(--text-2);
+  }
+  .collabs__grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 40px 24px;
+  }
+  .collab {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .collab > :global(.photo) {
+    width: 100%;
+    margin-bottom: 8px;
+  }
+  .collab__name {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 26px;
+    line-height: 1.2;
+  }
+  .collab__text {
+    font-size: 16px;
+    color: var(--text-2);
+  }
+  @media (max-width: 1023px) {
+    .print__grid {
+      grid-template-columns: 1fr;
+    }
+    .collabs__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 32px 16px;
     }
   }
 
