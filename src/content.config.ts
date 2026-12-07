@@ -86,6 +86,18 @@ const products = defineCollection({
         .default([]),
       /** SEO description. Falls back to a generated one. */
       description: z.string().optional(),
+      /** Virtual Atelier (AI try-on). See CLAUDE.md "Virtual Atelier". */
+      tryOn: z
+        .object({
+          enabled: z.boolean().default(false),
+          /** garment = asks for a full-length photo, jewelry = asks for a portrait. */
+          kind: z.enum(['garment', 'jewelry']),
+          /** Clean product photo for the AI, in public/tryon/ (stable URL), e.g. /tryon/earrings-crysta.jpg */
+          image: z.string().regex(/^\/tryon\/[a-z0-9-]+\.(jpg|jpeg|png|webp)$/),
+          /** One English sentence on how the piece is worn. Server only, sent to FASHN as inputs.prompt. */
+          prompt: z.string().max(300).optional(),
+        })
+        .optional(),
     }),
 });
 

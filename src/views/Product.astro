@@ -7,6 +7,7 @@ import OrderButtons from '../components/OrderButtons.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import ProductCard from '../components/ProductCard.astro';
 import Icon from '../components/Icon.astro';
+import TryOnButton from '../features/virtual-atelier/TryOnButton.astro';
 import { getProducts, formatPrice, typeLabels, productUrl, categoryName, type Product } from '../lib/catalog';
 import { useI18n } from '../i18n';
 import { site } from '../../config/site';
@@ -115,6 +116,7 @@ const jsonLd = {
           </p>
           <OrderButtons class="product__buttons" />
           <p class="product__note">{t.order.note}</p>
+          <TryOnButton product={product} />
         </div>
 
         <p class="product__help">{tp.questions} <a href={l('/contact/')}>{tp.contactAtelier}</a></p>

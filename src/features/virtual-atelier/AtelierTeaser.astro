@@ -1,0 +1,70 @@
+---
+/** Home page: "Katriel Virtual Atelier" section. Renders nothing while the atelier is off or has no pieces. */
+import Photo from '../../components/Photo.astro';
+import { useI18n } from '../../i18n';
+import { atelierUrl, getTryOnProducts } from './catalog';
+import { isAtelierEnabled } from './config';
+import crown from '../../assets/brand/crown-ivory.png';
+import { Image } from 'astro:assets';
+
+const { t, lang } = useI18n(Astro);
+const h = t.atelier.home;
+const pieces = isAtelierEnabled() ? await getTryOnProducts() : [];
+const first = pieces[0];
+const image = first ? (first.data.images.find((i) => i.role === 'on-model') ?? first.data.images[0]) : undefined;
+---
+
+{first && (
+  <section class="section vat on-dark" aria-labelledby="vat-title">
+    <div class="container vat__grid">
+      <div class="vat__text">
+        <Image src={crown} alt="" width={56} densities={[1, 2]} class="vat__crown" />
+        <p class="eyebrow">{h.eyebrow}</p>
+        <h2 id="vat-title" class="h-section">{h.title}</h2>
+        <p class="vat__slogan" lang="en">{t.atelier.slogan}</p>
+        <p class="vat__lead">{h.text}</p>
+        <a class="btn btn--light" href={atelierUrl(lang)}>{h.cta}</a>
+      </div>
+      <Photo src={image?.src} alt={image?.alt ?? ''} ratio="4/5" sizes="(min-width: 900px) 40vw, 100vw" />
+    </div>
+  </section>
+)}
+
+<style>
+  .vat {
+    background: var(--onyx);
+    color: var(--ivory);
+  }
+  .vat__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    gap: clamp(40px, 6vw, 112px);
+    align-items: center;
+  }
+  .vat__text :global(.vat__crown) {
+    margin-bottom: 28px;
+  }
+  .vat__text .h-section {
+    margin: 16px 0 22px;
+  }
+  .vat__slogan {
+    margin-bottom: 22px;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 300;
+    font-size: clamp(24px, 2.4vw, 32px);
+    color: var(--gold);
+  }
+  .vat__lead {
+    max-width: 520px;
+    margin-bottom: 36px;
+    font-size: 17px;
+    line-height: 1.7;
+    color: var(--on-dark);
+  }
+  @media (max-width: 899px) {
+    .vat__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

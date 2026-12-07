@@ -1,0 +1,132 @@
+---
+/** /virtual-atelier/<slug>/: try one piece on. The flow itself is TryOnFlow. */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import Photo from '../components/Photo.astro';
+import OrderButtons from '../components/OrderButtons.astro';
+import Icon from '../components/Icon.astro';
+import TryOnFlow from '../features/virtual-atelier/TryOnFlow.astro';
+import { isAtelierEnabled } from '../features/virtual-atelier/config';
+import { atelierUrl } from '../features/virtual-atelier/catalog';
+import { formatPrice, productUrl, type Product } from '../lib/catalog';
+import { useI18n } from '../i18n';
+
+interface Props {
+  product: Product;
+}
+const { product } = Astro.props;
+const { t, l, lang } = useI18n(Astro);
+const a = t.atelier;
+const { name, images, tryOn } = product.data;
+const image = images.find((i) => i.role === 'on-model') ?? images[0];
+const enabled = isAtelierEnabled();
+const title = a.productTitle(name);
+---
+
+<BaseLayout title={title.replace(/[“”]/g, '')} description={a.productMeta(name.replace(/[“”]/g, ''))} ogImage={image?.src}>
+  <div class="container vap">
+    <div class="vap__crumbs">
+      <Breadcrumb
+        items={[
+          { label: t.common.home, href: l('/') },
+          { label: a.title, href: atelierUrl(lang) },
+          { label: name },
+        ]}
+      />
+    </div>
+
+    <div class="vap__main">
+      <aside class="vap__piece">
+        <Photo src={image?.src} alt={image?.alt ?? ''} ratio="4/5" sizes="(min-width: 900px) 34vw, 100vw" loading="eager" />
+        <p class="vap__name">{name}</p>
+        <p class="vap__price">{formatPrice(product, lang)}</p>
+        <a class="link-more" href={productUrl(product, lang)}>{a.backToPiece}<Icon name="arrow" size={18} /></a>
+      </aside>
+
+      <div class="vap__flow">
+        <p class="eyebrow">{a.name}</p>
+        <h1 class="h-product vap__title">{title}</h1>
+        <p class="vap__slogan" lang="en">{a.slogan}</p>
+        {enabled && tryOn ? (
+          <TryOnFlow slug={product.id} name={name} kind={tryOn.kind} />
+        ) : (
+          <div class="vap__notice">
+            <p>{a.unavailable}</p>
+            <OrderButtons />
+          </div>
+        )}
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .vap {
+    padding-bottom: var(--section-y);
+  }
+  .vap__crumbs {
+    padding: 28px 0 32px;
+  }
+  .vap__main {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: clamp(32px, 6vw, 112px);
+    align-items: start;
+  }
+  .vap__piece {
+    position: sticky;
+    top: 32px;
+  }
+  .vap__name {
+    margin-top: 20px;
+    font-family: var(--font-display);
+    font-size: 24px;
+  }
+  .vap__price {
+    margin: 4px 0 12px;
+    font-size: 14px;
+    letter-spacing: 0.06em;
+  }
+  .vap__title {
+    margin: 16px 0 10px;
+  }
+  .vap__slogan {
+    margin-bottom: 40px;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 300;
+    font-size: 24px;
+    color: var(--gold-text);
+  }
+  .vap__notice {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    padding: 32px;
+    background: var(--stone);
+    font-size: 17px;
+  }
+  @media (max-width: 899px) {
+    .vap__main {
+      grid-template-columns: 1fr;
+    }
+    /* On phones the piece is a compact row above the flow. */
+    .vap__piece {
+      position: static;
+      display: grid;
+      grid-template-columns: 96px 1fr;
+      column-gap: 18px;
+      align-items: center;
+    }
+    .vap__piece :global(.photo) {
+      grid-row: span 3;
+    }
+    .vap__name {
+      margin-top: 0;
+      font-size: 21px;
+    }
+    .vap__piece .link-more {
+      justify-self: start;
+    }
+  }
+</style>

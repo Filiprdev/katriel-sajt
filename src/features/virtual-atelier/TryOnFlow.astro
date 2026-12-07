@@ -1,0 +1,376 @@
+---
+/**
+ * The try-on flow: photo → consent + Turnstile → "Create my preview" → waiting → Before/After result.
+ * Works through /api/tryon/ and /api/tryon/status/. Behaviour: ./tryon.client.ts
+ */
+import { Image } from 'astro:assets';
+import OrderButtons from '../../components/OrderButtons.astro';
+import { useI18n } from '../../i18n';
+import { limits, turnstile } from './config';
+import { atelierUrl } from './catalog';
+import crown from '../../assets/brand/crown-black.png';
+
+interface Props {
+  slug: string;
+  name: string;
+  kind: 'garment' | 'jewelry';
+}
+const { slug, name, kind } = Astro.props;
+const { t, l, lang } = useI18n(Astro);
+const a = t.atelier;
+const guide = a.guide[kind];
+const config = {
+  slug,
+  lang,
+  siteKey: turnstile.siteKey,
+  limit: limits.perUserPerDay,
+  errors: a.errors,
+  resultAlt: a.resultAlt(name),
+  shareTitle: a.shareTitle,
+  shareText: a.shareText(name, new URL(l(`/product/${slug}/`), Astro.site).href),
+  fileName: `katriel-${slug}-look.jpg`,
+};
+---
+
+<section class="ta" data-atelier={JSON.stringify(config)}>
+  <form class="ta__form" data-form novalidate>
+    <fieldset class="ta__step">
+      <legend class="ta__legend"><span aria-hidden="true">01</span> {a.step1}</legend>
+      <p class="ta__guide-title">{guide.title}</p>
+      <ul class="ta__tips">
+        {guide.tips.map((tip) => <li>{tip}</li>)}
+      </ul>
+
+      <div class="ta__photo" data-preview-wrap hidden>
+        <img data-preview alt={a.photoAlt} />
+      </div>
+
+      <div class="ta__pick">
+        <input type="file" id="ta-file" class="visually-hidden" accept="image/*" data-file />
+        <label for="ta-file" class="btn btn--outline" data-file-label data-change-label={a.change}>{a.upload}</label>
+        <input
+          type="file"
+          id="ta-camera"
+          class="visually-hidden"
+          accept="image/*"
+          capture={kind === 'jewelry' ? 'user' : 'environment'}
+          data-file
+        />
+        <label for="ta-camera" class="btn btn--outline ta__camera">{a.camera}</label>
+      </div>
+      <p class="ta__hint">{a.fileHint}</p>
+    </fieldset>
+
+    <fieldset class="ta__step">
+      <legend class="ta__legend"><span aria-hidden="true">02</span> {a.step2}</legend>
+      <div class="ta__consent">
+        <input type="checkbox" id="ta-consent" data-consent />
+        <label for="ta-consent">{a.consent}</label>
+      </div>
+      <a class="ta__privacy" href={`${l('/privacy/')}#virtual-atelier`}>{a.privacyLink}</a>
+      <div class="ta__turnstile" data-turnstile></div>
+    </fieldset>
+
+    <p class="ta__error" data-error role="alert" tabindex="-1" hidden></p>
+
+    <button type="submit" class="btn btn--primary ta__submit" data-submit>{a.create}</button>
+  </form>
+
+  <div class="ta__loading" data-loading hidden>
+    <Image src={crown} alt="" width={72} densities={[1, 2]} class="ta__crown" />
+    <p class="ta__loading-title">{a.creating}</p>
+    <p class="ta__hint">{a.creatingNote}</p>
+  </div>
+
+  <div class="ta__result" data-result hidden>
+    <h2 class="ta__result-title" tabindex="-1" data-result-title>{a.resultTitle}</h2>
+    <div class="cmp" data-compare style="--pos: 50%">
+      <img class="cmp__img" data-before alt={a.photoAlt} />
+      <div class="cmp__after">
+        <img class="cmp__img" data-after alt={a.resultAlt(name)} />
+      </div>
+      <span class="cmp__line" aria-hidden="true"></span>
+      <span class="cmp__label cmp__label--before" aria-hidden="true">{a.before}</span>
+      <span class="cmp__label cmp__label--after" aria-hidden="true">{a.after}</span>
+      <input class="cmp__range" type="range" min="0" max="100" value="50" aria-label={a.compare} data-range />
+    </div>
+    <p class="ta__disclaimer">{a.disclaimer}</p>
+
+    <div class="ta__actions">
+      <button type="button" class="btn btn--primary" data-share hidden>{a.share}</button>
+      <a class="btn btn--outline" data-save download={`katriel-${slug}-look.jpg`} href="#">{a.download}</a>
+    </div>
+    <button type="button" class="ta__again" data-again>{a.tryAgain}</button>
+    <div class="ta__order">
+      <p class="ta__order-title">{a.order}</p>
+      <OrderButtons />
+    </div>
+    <a class="link-more" href={l(atelierUrl('en'))}>{a.tryAnother}</a>
+  </div>
+
+  <p class="visually-hidden" aria-live="polite" data-live></p>
+</section>
+
+<script>
+  import { initAtelier } from './tryon.client';
+  document.querySelectorAll<HTMLElement>('[data-atelier]').forEach(initAtelier);
+</script>
+
+<style>
+  .ta [hidden] {
+    display: none !important;
+  }
+  .ta__step {
+    margin: 0 0 40px;
+    padding: 0;
+    border: 0;
+  }
+  .ta__legend {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    margin-bottom: 18px;
+    padding: 0;
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-size: 30px;
+    line-height: 1.15;
+  }
+  .ta__legend span {
+    font-family: var(--font-body);
+    font-size: 12px;
+    letter-spacing: 0.24em;
+    color: var(--gold-text);
+  }
+  .ta__guide-title {
+    font-size: 12px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .ta__tips {
+    margin: 10px 0 24px;
+    padding-left: 18px;
+    color: var(--text-2);
+  }
+  .ta__tips li + li {
+    margin-top: 4px;
+  }
+  .ta__photo {
+    max-width: 280px;
+    margin-bottom: 20px;
+    background: var(--sand);
+  }
+  .ta__photo img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .ta__pick {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .ta__pick label {
+    cursor: pointer;
+  }
+  /* The file inputs are visually hidden: show their keyboard focus on the label. */
+  .ta__pick input:focus-visible + label {
+    outline: 1px solid var(--ink);
+    outline-offset: 3px;
+  }
+  /* The camera shortcut only makes sense on phones and tablets. */
+  .ta__camera {
+    display: none;
+  }
+  @media (pointer: coarse) {
+    .ta__camera {
+      display: inline-flex;
+    }
+  }
+  .ta__hint {
+    margin-top: 12px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .ta__consent {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .ta__consent input {
+    flex: none;
+    width: 22px;
+    height: 22px;
+    margin: 2px 0 0;
+    accent-color: var(--ink);
+  }
+  .ta__consent label {
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--text-2);
+    cursor: pointer;
+  }
+  .ta__privacy {
+    display: inline-block;
+    margin: 10px 0 0 36px;
+    font-size: 13px;
+    border-bottom: 1px solid currentColor;
+  }
+  .ta__turnstile {
+    min-height: 65px;
+    margin-top: 22px;
+  }
+  .ta__error {
+    margin-bottom: 20px;
+    padding: 14px 18px;
+    border-left: 2px solid var(--ink);
+    background: var(--stone);
+    font-size: 15px;
+  }
+  .ta__submit {
+    width: 100%;
+    min-height: 56px;
+  }
+  .ta__submit[aria-disabled='true'] {
+    opacity: 0.55;
+    cursor: wait;
+  }
+
+  .ta__loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 72px 24px;
+    text-align: center;
+    background: var(--stone);
+  }
+  .ta__loading :global(.ta__crown) {
+    margin-bottom: 18px;
+    animation: ta-breathe 2.4s ease-in-out infinite;
+  }
+  .ta__loading-title {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 300;
+    font-size: 30px;
+  }
+  @keyframes ta-breathe {
+    0%, 100% { opacity: 0.35; transform: translateY(2px); }
+    50% { opacity: 1; transform: translateY(-2px); }
+  }
+
+  .ta__result-title {
+    margin-bottom: 20px;
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-size: 34px;
+  }
+  .ta__result-title:focus {
+    outline: none;
+  }
+
+  /* Before / After: the "after" layer is revealed to the right of the handle. */
+  .cmp {
+    position: relative;
+    overflow: hidden;
+    background: var(--sand);
+    user-select: none;
+  }
+  .cmp__img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .cmp > .cmp__img {
+    position: absolute;
+    inset: 0;
+  }
+  .cmp__after {
+    position: relative;
+    clip-path: inset(0 0 0 var(--pos));
+  }
+  .cmp__after .cmp__img {
+    height: auto;
+  }
+  .cmp__line {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--pos);
+    width: 1px;
+    background: var(--ivory);
+    pointer-events: none;
+  }
+  .cmp__label {
+    position: absolute;
+    bottom: 14px;
+    padding: 6px 10px;
+    background: rgb(20 18 16 / 0.72);
+    color: var(--ivory);
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    pointer-events: none;
+  }
+  .cmp__label--before {
+    left: 14px;
+  }
+  .cmp__label--after {
+    right: 14px;
+  }
+  .cmp__range {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: ew-resize;
+  }
+  .cmp:has(.cmp__range:focus-visible) {
+    outline: 1px solid var(--ink);
+    outline-offset: 3px;
+  }
+
+  .ta__disclaimer {
+    margin-top: 14px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .ta__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 28px;
+  }
+  .ta__again {
+    min-height: 44px;
+    margin-top: 12px;
+    padding: 0;
+    border: 0;
+    border-bottom: 1px solid currentColor;
+    background: none;
+    font-size: 12px;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+  }
+  .ta__order {
+    margin: 36px 0 28px;
+    padding-top: 28px;
+    border-top: 1px solid var(--sand-2);
+  }
+  .ta__order-title {
+    margin-bottom: 14px;
+    font-family: var(--font-display);
+    font-size: 24px;
+  }
+  @media (max-width: 479px) {
+    .ta__pick .btn,
+    .ta__actions .btn {
+      flex: 1 1 100%;
+    }
+  }
+</style>

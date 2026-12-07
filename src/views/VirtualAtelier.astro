@@ -1,0 +1,118 @@
+---
+/** /virtual-atelier/: what the feature is + every piece that can be tried on. */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import ProductCard from '../components/ProductCard.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import OrderButtons from '../components/OrderButtons.astro';
+import { useI18n } from '../i18n';
+import { atelierUrl, getTryOnProducts } from '../features/virtual-atelier/catalog';
+import { isAtelierEnabled } from '../features/virtual-atelier/config';
+
+const { t, l, lang } = useI18n(Astro);
+const a = t.atelier;
+const enabled = isAtelierEnabled();
+const pieces = await getTryOnProducts();
+---
+
+<BaseLayout title={a.name} description={a.metaDescription}>
+  <div class="container va">
+    <PageHeader title={a.title} intro={a.intro} breadcrumb={[{ label: t.common.home, href: l('/') }, { label: a.title }]} />
+    <p class="va__slogan" lang="en">{a.slogan}</p>
+
+    <section class="va__how" aria-labelledby="va-how">
+      <h2 id="va-how" class="visually-hidden">{a.howTitle}</h2>
+      <ol role="list" class="va__steps">
+        {a.steps.map((s, i) => (
+          <li>
+            <span class="va__num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+            <h3 class="va__step-title">{s.title}</h3>
+            <p>{s.text}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    {!enabled ? (
+      <div class="va__notice">
+        <p>{a.unavailable}</p>
+        <OrderButtons />
+      </div>
+    ) : pieces.length === 0 ? (
+      <p class="va__notice">{a.noPieces}</p>
+    ) : (
+      <section aria-labelledby="va-pieces">
+        <SectionHeading eyebrow={a.piecesEyebrow} title={a.piecesTitle} id="va-pieces" size="sub" />
+        <ul role="list" class="va__grid">
+          {pieces.map((p) => <li><ProductCard product={p} href={atelierUrl(lang, p.id)} /></li>)}
+        </ul>
+      </section>
+    )}
+  </div>
+</BaseLayout>
+
+<style>
+  .va {
+    padding-bottom: var(--section-y);
+  }
+  .va__slogan {
+    margin-top: 28px;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 300;
+    font-size: clamp(28px, 3vw, 40px);
+    line-height: 1.2;
+    color: var(--gold-text);
+  }
+  .va__how {
+    margin: 48px 0 88px;
+    padding-top: 48px;
+    border-top: 1px solid var(--sand-2);
+  }
+  .va__steps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 40px;
+  }
+  .va__num {
+    font-size: 12px;
+    letter-spacing: 0.24em;
+    color: var(--gold-text);
+  }
+  .va__step-title {
+    margin: 12px 0 8px;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 26px;
+  }
+  .va__steps p {
+    color: var(--text-2);
+  }
+  .va :global(.sh) {
+    margin-bottom: 40px;
+  }
+  .va__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 48px 24px;
+  }
+  .va__notice {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    max-width: 640px;
+    padding: 32px;
+    background: var(--stone);
+    font-size: 17px;
+  }
+  @media (max-width: 767px) {
+    .va__steps {
+      grid-template-columns: 1fr;
+      gap: 28px;
+    }
+    .va__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 32px 14px;
+    }
+  }
+</style>

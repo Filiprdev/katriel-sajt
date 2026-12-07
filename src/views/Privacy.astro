@@ -3,8 +3,21 @@ import InfoLayout from '../layouts/InfoLayout.astro';
 import { useI18n } from '../i18n';
 
 const { t } = useI18n(Astro);
+const va = t.atelier.privacy;
 ---
 
 <InfoLayout title={t.privacy.title} description={t.privacy.description}>
   <p>{t.privacy.placeholder}</p>
+
+  <h2 id="virtual-atelier">{va.title}</h2>
+  {va.paragraphs.map((p) => <p>{p}</p>)}
+  <p>
+    <a class="privacy__link" href="https://docs.fashn.ai/api-overview/data-retention-privacy" rel="noopener" target="_blank">{va.fashnLink}</a>
+  </p>
 </InfoLayout>
+
+<style>
+  .privacy__link {
+    border-bottom: 1px solid currentColor;
+  }
+</style>

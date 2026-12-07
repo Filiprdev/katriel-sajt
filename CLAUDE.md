@@ -8,13 +8,13 @@ Filip may write to you in Serbian. Reply in the language he uses. Code, comments
 
 **Phase 1 (build this): static catalog.** Every product has its own page with price, photos and description. There is **no cart, checkout, account, wishlist, search or admin panel**. Customers order by **phone** (`tel:` link) or **Instagram DM**. The client rarely changes products or prices; Filip updates content in the repo (with Claude Code) and redeploys.
 
-**Later phases (do NOT build now):** a real webshop (cart, checkout, payments), then possibly an AI virtual try-on. Keep the data clean (stable slugs, numeric prices, image roles) so the catalog can be moved to a shop platform later without rework.
+**Later phases (do NOT build now):** a real webshop (cart, checkout, payments). The AI try-on is built (see "Virtual Atelier"). Keep the data clean (stable slugs, numeric prices, image roles) so the catalog can be moved to a shop platform later without rework.
 
 Never invent product data, prices, policies, contact details or press quotes. Use a visible `[PLACEHOLDER]` and list it in "Open items" below.
 
 ## Stack
 
-- Astro (latest stable), `output: 'static'`. No SSR, no server endpoints, no Vercel adapter features.
+- Astro (latest stable), `output: 'static'`. Every page is prerendered. The only server code is the Virtual Atelier API (`@astrojs/vercel` adapter, see "Virtual Atelier"); no other SSR or endpoints.
 - Content collections with a Zod schema for products, categories and collections (`src/content.config.ts`).
 - Plain CSS with design tokens as custom properties. No CSS framework.
 - Images through `astro:assets` (`<Image>` / `<Picture>`), optimized at **build time** to WebP/AVIF. Do not rely on Vercel's runtime image optimization.
@@ -35,7 +35,7 @@ npm run build     # must pass with zero errors before any commit
 npm run preview   # check the production build locally
 ```
 
-Keep paths cross-platform. Never commit secrets (there should be none).
+Keep paths cross-platform. Never commit secrets: keys live only in `.env` (git-ignored) and in Vercel.
 
 ## Project layout
 
@@ -265,3 +265,40 @@ Collections: Veronika, Dinasty, Hristina, I Choose Myself, Nale, Royal by Marry 
 - Data: `src/data/interviews.ts` (title, channel, date, length copied from YouTube). Thumbnail: `src/assets/media/interviews/<youtube id>.jpg`, 16:9, 960px.
 - Celebrities strip (4 home picks + button) is `CelebritiesStrip.astro`, used on the home page and on /press/. The home Vogue block button goes to /press/.
 - `InterviewCard.astro`: a link to YouTube; with JS a click swaps in the youtube-nocookie player, so YouTube loads nothing before a click.
+
+## Virtual Atelier (AI try-on, added Dec 2026)
+
+Customers upload a photo and see themselves with a piece, through the FASHN API (docs: https://docs.fashn.ai/llms-full.txt).
+Katriel only, no multi-tenant code. All code lives in `src/features/virtual-atelier/` plus `src/pages/api/tryon/`.
+
+**Architecture**
+- Pages stay prerendered. `@astrojs/vercel` runs only `src/pages/api/tryon/index.ts` and `status.ts` (`prerender = false`) as functions. Build output goes to `.vercel/output`; `astro preview` does not work with this adapter, use `npm run dev` to test.
+- `POST /api/tryon/` (multipart: `slug`, `photo`, `cf-turnstile-response`): checks enabled → product → photo type (magic bytes) and size (≤ 4 MB) → Turnstile → daily limit → starts FASHN `POST /v1/run` and returns only `{ id }`.
+- `GET /api/tryon/status/?id=`: proxies FASHN `GET /v1/status/{id}` → `{ status: pending | completed (image) | failed (error) }`. The browser polls every 2 s and gives up after 90 s.
+- Inputs: model `tryon-max`, `generation_mode` / `resolution` from env, `output_format: jpeg`, `return_base64: true` (no CDN URL, result expires at FASHN after 60 min). Customer photo goes as base64. Product photo: absolute URL (`SITE_URL`, else the request origin); on localhost it is read from `public/` and sent as base64.
+- The browser resizes the photo to ≤ 1536 px, fixes EXIF orientation and re-encodes as JPEG 85 % (< 4 MB, Vercel's body limit is 4.5 MB). Nothing is stored or logged (only FASHN error names).
+- The client never sends a product image or URL: the server maps slug → `tryOn.image` and rejects slugs without `tryOn.enabled`. `tryOn.prompt` is read only on the server.
+- Abuse: Cloudflare Turnstile (single-use token, so a double submit cannot start two tries), Upstash Redis daily limits via REST (per visitor by hashed IP, plus a site-wide cap; fails closed if Redis is down; skipped if Upstash env is missing), plus a localStorage limit in the browser.
+- Error codes (`errors.ts`) map to human text in `src/features/virtual-atelier/i18n.ts`, merged into the site dictionaries as `t.atelier`.
+- UI: product page button (`TryOnButton`) → page `/virtual-atelier/<slug>/` (`TryOnFlow`). `/virtual-atelier/` lists all pieces, cards get a "Virtual Atelier" badge, the home page shows `AtelierTeaser`. `/privacy/#virtual-atelier` describes FASHN, Cloudflare and Upstash.
+- Result: Before/After slider, "Share your look" (Web Share API with the image file; hidden where the browser cannot share files) and "Download your look". Slogan "Imagine it. Wear it. Become it." (English in both languages) on /virtual-atelier/, the try-on page and the home section.
+- The button, badge and home section are decided at build time; the API checks on every request. Changing env in Vercel needs a redeploy.
+
+**Env variables** (`.env` locally, Vercel → Settings → Environment Variables; template in `.env.example`; declared in `astro.config.mjs` `env.schema`, read through `astro:env/server` so secrets cannot reach browser code)
+- `TRYON_ENABLED` (true/false). Off, or any key missing → no button, API 503, pages say the atelier is unavailable.
+- `FASHN_API_KEY`, `FASHN_MODEL` (default `tryon-max`), `FASHN_MODE` (fast | balanced | quality, default fast), `FASHN_RESOLUTION` (1k | 2k | 4k, default 1k), `FASHN_SEED` (optional, for comparing results).
+- `SITE_URL` (e.g. https://www.katrielaccessories.com), `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`.
+- `TRYON_USER_DAILY_LIMIT` (default 5), `TRYON_DAILY_CAP` (default 100), `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`.
+- Credits (tryon-max): fast 1k = 1, balanced 1k = 2, quality 1k = 3 (+1 per step to 2k/4k). Failed tries are free.
+
+**Switching on a product**: put a clean product photo (no model, neutral background) in `public/tryon/<slug>.jpg`, then in the product frontmatter:
+```yaml
+tryOn:
+  enabled: true
+  kind: jewelry        # jewelry → asks for a portrait, garment → full-length photo
+  image: /tryon/<slug>.jpg
+  prompt: "One English sentence on how the piece is worn."   # optional, server only
+```
+Start with jewelry only (client decision, Dec 2026). Currently on: Earrings "Crysta" (test).
+
+**Changing the API key / account**: replace `FASHN_API_KEY` in Vercel and redeploy. Nothing in the code depends on the account.

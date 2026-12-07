@@ -7,6 +7,11 @@ price: 80
 featured: false
 order: 440
 addedAt: 2025-04-01
+tryOn:
+  enabled: true
+  kind: jewelry
+  image: /tryon/earrings-crysta.jpg
+  prompt: "Wear the pair of earrings on both ears at their natural size; keep the rest of the look unchanged."
 images:
   - { src: "../../assets/products/earrings-crysta/01.jpg", alt: "Earrings “Crysta” — photo 1", role: on-model }
   - { src: "../../assets/products/earrings-crysta/02.jpg", alt: "Earrings “Crysta” — photo 2", role: packshot }

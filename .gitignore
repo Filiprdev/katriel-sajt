@@ -1,5 +1,6 @@
 # build output
 dist/
+.vercel/
 .astro/
 
 # dependencies
@@ -11,6 +12,7 @@ npm-debug.log*
 # environment
 .env
 .env.*
+!.env.example
 
 # OS / editor
 .DS_Store

@@ -2,6 +2,8 @@
  * Bilingual site: English at /, Serbian (Latin script) at /sr/.
  * All interface text lives here. Page bodies use `const { t, lang, path } = useI18n(Astro)`.
  */
+import { atelierText } from '../features/virtual-atelier/i18n';
+
 export const languages = { en: 'English', sr: 'Srpski' } as const;
 export type Lang = keyof typeof languages;
 export const defaultLang: Lang = 'en';
@@ -451,6 +453,7 @@ const en = {
     description: 'How Katriel Accessories handles your personal data.',
     placeholder: '[PLACEHOLDER: privacy policy text from the client]',
   },
+  atelier: atelierText.en,
   notFound: {
     title: 'Page not found',
     description: 'The page you are looking for does not exist.',
@@ -883,6 +886,7 @@ const sr: Dict = {
     description: 'Kako Katriel Accessories postupa sa vašim ličnim podacima.',
     placeholder: '[PLACEHOLDER: tekst politike privatnosti od klijenta]',
   },
+  atelier: atelierText.sr,
   notFound: {
     title: 'Stranica nije pronađena',
     description: 'Stranica koju tražite ne postoji.',

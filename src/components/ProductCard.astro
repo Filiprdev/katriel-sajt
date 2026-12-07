@@ -2,6 +2,8 @@
 import Photo from './Photo.astro';
 import { formatPrice, productUrl, type Product } from '../lib/catalog';
 import { useI18n } from '../i18n';
+import AtelierBadge from '../features/virtual-atelier/AtelierBadge.astro';
+import { showTryOn } from '../features/virtual-atelier/catalog';
 
 interface Props {
   product: Product;
@@ -10,15 +12,19 @@ interface Props {
   /** Name size: 'md' (23–24px, grids) or 'sm' (22px, related products). */
   size?: 'md' | 'sm';
   loading?: 'lazy' | 'eager';
+  /** Link target. Defaults to the product page. */
+  href?: string;
 }
 
-const { product, ratio = '3/4', tone = 'sand', size = 'md', loading = 'lazy' } = Astro.props;
+const { product, ratio = '3/4', tone = 'sand', size = 'md', loading = 'lazy', href } = Astro.props;
 const { t, lang } = useI18n(Astro);
 const { name, images } = product.data;
 const image = images.find((i) => i.role === 'on-model') ?? images[0];
 ---
 
-<a class:list={['card', `card--${size}`]} href={productUrl(product, lang)}>
+<a class:list={['card', `card--${size}`]} href={href ?? productUrl(product, lang)}>
+  <div class="card__media">
+  {showTryOn(product) && <AtelierBadge />}
   <Photo
     src={image?.src}
     alt={image?.alt ?? ''}
@@ -27,6 +33,7 @@ const image = images.find((i) => i.role === 'on-model') ?? images[0];
     tone={tone}
     loading={loading}
   />
+  </div>
   <span class="card__text">
     <span class="card__name">{name}</span>
     <span class="card__price">{formatPrice(product, lang)}</span>
@@ -39,6 +46,10 @@ const image = images.find((i) => i.role === 'on-model') ?? images[0];
     flex-direction: column;
     gap: 18px;
     min-width: 0;
+  }
+  .card__media {
+    position: relative;
+    display: block;
   }
   .card--sm {
     gap: 16px;

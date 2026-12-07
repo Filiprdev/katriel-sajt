@@ -1,0 +1,36 @@
+---
+/** Product page: "Try it on — Virtual Atelier", only when the atelier works and the piece is switched on. */
+import type { Product } from '../../lib/catalog';
+import { useI18n } from '../../i18n';
+import { atelierUrl, showTryOn } from './catalog';
+
+interface Props {
+  product: Product;
+}
+const { product } = Astro.props;
+const { t, lang } = useI18n(Astro);
+---
+
+{showTryOn(product) && (
+  <div class="try">
+    <a class="btn btn--outline try__btn" href={atelierUrl(lang, product.id)}>{t.atelier.tryOn}</a>
+    <p class="try__note">{t.atelier.tryOnNote}</p>
+  </div>
+)}
+
+<style>
+  .try {
+    margin-top: 8px;
+    padding-top: 20px;
+    border-top: 1px solid var(--sand-2);
+  }
+  .try__btn {
+    width: 100%;
+    min-height: 56px;
+  }
+  .try__note {
+    margin-top: 10px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+</style>

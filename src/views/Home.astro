@@ -18,6 +18,7 @@ import coverMobile from '../assets/brand/cover_katriel-mobile.jpg';
 import crown from '../assets/brand/crown-black.png';
 import founderPhoto from '../assets/media/danijela-cover.jpg';
 import CelebritiesStrip from '../components/CelebritiesStrip.astro';
+import AtelierTeaser from '../features/virtual-atelier/AtelierTeaser.astro';
 
 // Hero: wide photo on tablet/desktop, portrait crop centered on the face on phones (art direction).
 const deskWidths = [768, 1280, 1920, 2544];
@@ -160,6 +161,9 @@ const collections = await getProductCollections();
       ))}
     </div>
   </section>
+
+  <!-- Virtual Atelier (only while it is switched on) -->
+  <AtelierTeaser />
 
   <!-- Our story -->
   <section class="section atelier" aria-labelledby="atelier-title">
