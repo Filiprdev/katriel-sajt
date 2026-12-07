@@ -13,6 +13,7 @@ const en = {
   badge: 'Virtual Atelier',
   tryOn: 'Try it on — Virtual Atelier',
   tryOnNote: 'See this piece on yourself with our AI atelier.',
+  tryIt: 'Try it on',
 
   // /virtual-atelier/
   title: 'Virtual Atelier',
@@ -120,6 +121,7 @@ const sr: typeof en = {
   badge: 'Virtual Atelier',
   tryOn: 'Isprobaj — Virtual Atelier',
   tryOnNote: 'Pogledaj ovaj komad na sebi uz naš AI atelje.',
+  tryIt: 'Isprobaj',
 
   title: 'Virtual Atelier',
   metaDescription:

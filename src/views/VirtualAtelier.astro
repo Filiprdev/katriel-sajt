@@ -19,6 +19,9 @@ const pieces = await getTryOnProducts();
   <div class="container va">
     <PageHeader title={a.title} intro={a.intro} breadcrumb={[{ label: t.common.home, href: l('/') }, { label: a.title }]} />
     <p class="va__slogan" lang="en">{a.slogan}</p>
+    {enabled && pieces.length > 0 && (
+      <a class="btn btn--primary va__try" href="#va-pieces">{a.tryIt}</a>
+    )}
 
     <section class="va__how" aria-labelledby="va-how">
       <h2 id="va-how" class="visually-hidden">{a.howTitle}</h2>
@@ -41,7 +44,7 @@ const pieces = await getTryOnProducts();
     ) : pieces.length === 0 ? (
       <p class="va__notice">{a.noPieces}</p>
     ) : (
-      <section aria-labelledby="va-pieces">
+      <section class="va__pieces" aria-labelledby="va-pieces">
         <SectionHeading eyebrow={a.piecesEyebrow} title={a.piecesTitle} id="va-pieces" size="sub" />
         <ul role="list" class="va__grid">
           {pieces.map((p) => <li><ProductCard product={p} href={atelierUrl(lang, p.id)} /></li>)}
@@ -53,7 +56,16 @@ const pieces = await getTryOnProducts();
 
 <style>
   .va {
+    display: flex;
+    flex-direction: column;
     padding-bottom: var(--section-y);
+  }
+  /* Mobile-only shortcut to the pieces (on desktop the grid is in view quickly enough). */
+  .va__try {
+    display: none;
+  }
+  .va :global(#va-pieces) {
+    scroll-margin-top: 20px;
   }
   .va__slogan {
     margin-top: 28px;
@@ -105,10 +117,54 @@ const pieces = await getTryOnProducts();
     background: var(--stone);
     font-size: 17px;
   }
+  /* Phones: title → slogan → the 3 steps (compact) → "Try it on" → pieces, so steps and button fit on one screen. */
   @media (max-width: 767px) {
+    .va__slogan {
+      order: 1;
+      margin-top: 12px;
+      font-size: 22px;
+    }
+    .va__how {
+      order: 2;
+      margin: 20px 0 0;
+      padding-top: 16px;
+    }
+    .va__try {
+      order: 3;
+      display: flex;
+      width: 100%;
+      margin-top: 18px;
+    }
+    .va__pieces,
+    .va__notice {
+      order: 4;
+      margin-top: 40px;
+    }
+    .va__pieces :global(.sh) {
+      margin-bottom: 24px;
+    }
     .va__steps {
       grid-template-columns: 1fr;
-      gap: 28px;
+      gap: 10px;
+    }
+    .va__steps li {
+      display: grid;
+      grid-template-columns: 28px 1fr;
+      column-gap: 6px;
+      align-items: baseline;
+    }
+    .va__num {
+      grid-row: span 2;
+      font-size: 11px;
+    }
+    .va__step-title {
+      margin: 0;
+      font-size: 18px;
+      line-height: 1.2;
+    }
+    .va__steps p {
+      font-size: 13px;
+      line-height: 1.45;
     }
     .va__grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));

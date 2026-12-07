@@ -51,7 +51,7 @@ const title = a.productTitle(name);
       </aside>
 
       <div class="vap__flow">
-        <p class="eyebrow">{a.name}</p>
+        <p class="eyebrow vap__eyebrow">{a.name}</p>
         <h1 class="h-product vap__title">{title}</h1>
         <p class="vap__slogan" lang="en">{a.slogan}</p>
         {enabled && tryOn ? (
@@ -147,6 +147,24 @@ const title = a.productTitle(name);
     }
     .vap__piece .link-more {
       justify-self: start;
+    }
+    /* Phones: less scrolling before the upload button. */
+    .vap__crumbs {
+      padding: 18px 0 18px;
+    }
+    .vap__main {
+      gap: 28px;
+    }
+    .vap__eyebrow {
+      display: none;
+    }
+    .vap__title {
+      margin-top: 0;
+      font-size: 34px;
+    }
+    .vap__slogan {
+      margin-bottom: 24px;
+      font-size: 20px;
     }
   }
 </style>
