@@ -299,6 +299,6 @@ tryOn:
   image: /tryon/<slug>.jpg
   prompt: "One English sentence on how the piece is worn."   # optional, server only
 ```
-Start with jewelry only (client decision, Dec 2026). Currently on: Earrings "Crysta" (test).
+Start with jewelry only (client decision, Dec 2026). Currently on: Earrings "Crysta", Crystal crowns "Elle" and "Zoe", Hair combs "Sara" and "Srna", Headbands "Alina" and "Lunelle" (the pieces with a clean product photo on the old site). The try-on page shows the same photo the AI receives.
 
 **Changing the API key / account**: replace `FASHN_API_KEY` in Vercel and redeploy. Nothing in the code depends on the account.

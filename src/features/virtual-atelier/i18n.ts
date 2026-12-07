@@ -40,9 +40,9 @@ const en = {
     jewelry: {
       title: 'A portrait works best',
       tips: [
-        'Face the camera with your head and shoulders in the frame.',
-        'Keep hair away from your ears and neck.',
-        'Soft, even light. No sunglasses, hats or other jewelry.',
+        'Face the camera with your whole head, hair and shoulders in the frame.',
+        'Keep the spot where the piece is worn visible: ears for earrings, neck for necklaces.',
+        'Soft, even light. No sunglasses, hats or other jewelry or hair pieces.',
       ],
     },
     garment: {
@@ -145,9 +145,9 @@ const sr: typeof en = {
     jewelry: {
       title: 'Najbolje je portret',
       tips: [
-        'Gledaj u kameru, glava i ramena u kadru.',
-        'Skloni kosu sa ušiju i vrata.',
-        'Meko, ravnomerno svetlo. Bez naočara za sunce, šešira i drugog nakita.',
+        'Gledaj u kameru, cela glava, kosa i ramena u kadru.',
+        'Neka se vidi mesto gde se komad nosi: uši za minđuše, vrat za ogrlice.',
+        'Meko, ravnomerno svetlo. Bez naočara za sunce, šešira, drugog nakita i ukrasa za kosu.',
       ],
     },
     garment: {

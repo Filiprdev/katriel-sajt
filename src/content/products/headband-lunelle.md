@@ -7,6 +7,11 @@ price: 160
 featured: false
 order: 860
 addedAt: 2025-04-01
+tryOn:
+  enabled: true
+  kind: jewelry
+  image: /tryon/headband-lunelle.jpg
+  prompt: "Wear the headband over the hair across the top of the head, at its natural size; keep the rest of the look unchanged."
 images:
   - { src: "../../assets/products/headband-lunelle/01.jpg", alt: "Headband “Lunelle” — photo 1", role: on-model }
   - { src: "../../assets/products/headband-lunelle/02.jpg", alt: "Headband “Lunelle” — photo 2", role: packshot }

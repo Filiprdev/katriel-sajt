@@ -37,7 +37,14 @@ const title = a.productTitle(name);
 
     <div class="vap__main">
       <aside class="vap__piece">
-        <Photo src={image?.src} alt={image?.alt ?? ''} ratio="4/5" sizes="(min-width: 900px) 34vw, 100vw" loading="eager" />
+        {/* The same clean product photo the AI receives, so the customer sees exactly what is tried on. */}
+        {tryOn ? (
+          <div class="vap__packshot">
+            <img src={tryOn.image} alt={name} loading="eager" decoding="async" />
+          </div>
+        ) : (
+          <Photo src={image?.src} alt={image?.alt ?? ''} ratio="4/5" sizes="(min-width: 900px) 34vw, 100vw" loading="eager" />
+        )}
         <p class="vap__name">{name}</p>
         <p class="vap__price">{formatPrice(product, lang)}</p>
         <a class="link-more" href={productUrl(product, lang)}>{a.backToPiece}<Icon name="arrow" size={18} /></a>
@@ -76,6 +83,18 @@ const title = a.productTitle(name);
   .vap__piece {
     position: sticky;
     top: 32px;
+  }
+  .vap__packshot {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 4 / 5;
+    background: var(--onyx);
+  }
+  .vap__packshot img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
   }
   .vap__name {
     margin-top: 20px;
@@ -118,7 +137,8 @@ const title = a.productTitle(name);
       column-gap: 18px;
       align-items: center;
     }
-    .vap__piece :global(.photo) {
+    .vap__piece :global(.photo),
+    .vap__packshot {
       grid-row: span 3;
     }
     .vap__name {

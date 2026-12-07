@@ -7,6 +7,11 @@ price: 70
 featured: false
 order: 700
 addedAt: 2025-04-01
+tryOn:
+  enabled: true
+  kind: jewelry
+  image: /tryon/hair-comb-srna.jpg
+  prompt: "Place the hair comb in the hair at the side of the head, at its natural size; keep the rest of the look unchanged."
 images:
   - { src: "../../assets/products/hair-comb-srna/01.jpg", alt: "Hair comb “Srna” — photo 1", role: on-model }
   - { src: "../../assets/products/hair-comb-srna/02.jpg", alt: "Hair comb “Srna” — photo 2", role: packshot }

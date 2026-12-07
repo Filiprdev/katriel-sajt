@@ -7,6 +7,11 @@ price: 150
 featured: false
 order: 790
 addedAt: 2025-04-01
+tryOn:
+  enabled: true
+  kind: jewelry
+  image: /tryon/headband-alina.jpg
+  prompt: "Wear the headband over the hair across the top of the head, at its natural size; keep the rest of the look unchanged."
 images:
   - { src: "../../assets/products/headband-alina/01.jpg", alt: "Headband “Alina” — photo 1", role: on-model }
   - { src: "../../assets/products/headband-alina/02.jpg", alt: "Headband “Alina” — photo 2", role: packshot }
