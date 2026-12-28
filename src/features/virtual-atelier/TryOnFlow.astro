@@ -90,6 +90,9 @@ const config = {
         <img class="cmp__img" data-after alt={a.resultAlt(name)} />
       </div>
       <span class="cmp__line" aria-hidden="true"></span>
+      <span class="cmp__handle" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M6.5 4.5 2 9l4.5 4.5M11.5 4.5 16 9l-4.5 4.5" /></svg>
+      </span>
       <span class="cmp__label cmp__label--before" aria-hidden="true">{a.before}</span>
       <span class="cmp__label cmp__label--after" aria-hidden="true">{a.after}</span>
       <input class="cmp__range" type="range" min="0" max="100" value="50" aria-label={a.compare} data-range />
@@ -277,6 +280,14 @@ const config = {
     overflow: hidden;
     background: var(--sand);
     user-select: none;
+    -webkit-user-select: none;
+    /* Horizontal drags move the divider (finger or mouse); vertical swipes still scroll the page. */
+    touch-action: pan-y;
+    cursor: ew-resize;
+  }
+  .cmp img {
+    pointer-events: none;
+    -webkit-user-drag: none;
   }
   .cmp__img {
     display: block;
@@ -304,6 +315,21 @@ const config = {
     background: var(--ivory);
     pointer-events: none;
   }
+  /* Visible grip on the divider */
+  .cmp__handle {
+    position: absolute;
+    top: 50%;
+    left: var(--pos);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    transform: translate(-50%, -50%);
+    background: var(--ivory);
+    color: var(--ink);
+    pointer-events: none;
+  }
   .cmp__label {
     position: absolute;
     bottom: 14px;
@@ -328,7 +354,8 @@ const config = {
     height: 100%;
     margin: 0;
     opacity: 0;
-    cursor: ew-resize;
+    /* Keyboard only (arrow keys); pointer and touch dragging is handled by the script on .cmp. */
+    pointer-events: none;
   }
   .cmp:has(.cmp__range:focus-visible) {
     outline: 1px solid var(--ink);

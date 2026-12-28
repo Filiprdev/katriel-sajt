@@ -7,7 +7,7 @@ import Photo from '../components/Photo.astro';
 import ProductCard from '../components/ProductCard.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import PressFeature from '../components/PressFeature.astro';
-import { getProducts, getProductCollections, productsIn } from '../lib/catalog';
+import { getProducts, getProductCollections, productsIn, collectionName } from '../lib/catalog';
 import { site } from '../../config/site';
 import { useI18n } from '../i18n';
 import VideoCard from '../components/VideoCard.astro';
@@ -212,7 +212,7 @@ const collections = await getProductCollections();
       <p class="eyebrow">{h.collectionsEyebrow}</p>
       <h2 id="collections-title" class="h-section collections__title">{h.collectionsTitle}</h2>
       <ul role="list" class="collections__list">
-        {collections.map((c) => <li><a href={l(`/collections/${c.id}/`)}>{c.data.name}</a></li>)}
+        {collections.map((c) => <li><a href={l(`/collections/${c.id}/`)}>{collectionName(c, lang)}</a></li>)}
       </ul>
     </div>
   </section>

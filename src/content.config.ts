@@ -51,9 +51,25 @@ const productCollections = defineCollection({
   schema: ({ image }) =>
     z.object({
       name: z.string(),
+      /** Serbian name when it differs (Victoria → Viktorija). */
+      nameSr: z.string().optional(),
       order: z.number(),
       cover: image().optional(),
       description: z.string().optional(),
+      subtitle: z.string().optional(),
+      subtitleSr: z.string().optional(),
+      /** Collection story, one string per paragraph. */
+      story: z.array(z.string()).default([]),
+      storySr: z.array(z.string()).default([]),
+      /** Shoot credits. Photos come from src/assets/media/collections/<id>/ (01.jpg is the cover). */
+      credits: z
+        .array(
+          z.object({
+            role: z.enum(['models', 'makeup', 'hair', 'dress', 'photographer']),
+            names: z.array(z.string()).min(1),
+          }),
+        )
+        .default([]),
     }),
 });
 

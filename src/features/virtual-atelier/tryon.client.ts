@@ -286,7 +286,29 @@ export function initAtelier(root: HTMLElement) {
     }
   });
 
-  range.addEventListener('input', () => compare.style.setProperty('--pos', `${range.value}%`));
+  // Before/After divider: drag with a finger or the mouse anywhere on the image; arrow keys via the range input.
+  const setPos = (pct: number) => {
+    const v = Math.min(100, Math.max(0, pct));
+    compare.style.setProperty('--pos', `${v}%`);
+    range.value = String(Math.round(v));
+  };
+  const posFrom = (e: PointerEvent) => {
+    const r = compare.getBoundingClientRect();
+    setPos(((e.clientX - r.left) / r.width) * 100);
+  };
+  let dragging = false;
+  compare.addEventListener('pointerdown', (e) => {
+    dragging = true;
+    compare.setPointerCapture(e.pointerId);
+    posFrom(e);
+  });
+  compare.addEventListener('pointermove', (e) => {
+    if (dragging) posFrom(e);
+  });
+  const stop = () => (dragging = false);
+  compare.addEventListener('pointerup', stop);
+  compare.addEventListener('pointercancel', stop);
+  range.addEventListener('input', () => setPos(Number(range.value)));
 
   again.addEventListener('click', () => {
     result.hidden = true;

@@ -44,7 +44,8 @@ src/
   content.config.ts        collections + schemas
   content/products/        one Markdown file per product (frontmatter + description body)
   content/categories/      jewelry, accessories, clothing, bridal, stage, kids
-  content/collections/     Veronika, Dinasty, Hristina, ...
+  content/collections/     Veronika, Dinasty, Hristina, ... (story/storySr paragraphs, credits, optional nameSr/subtitle)
+  assets/media/collections/<slug>/  lookbook photos 01.jpg, 02.jpg, ... (01 = cover); resize to max 1600px, mozjpeg q78
   assets/products/<slug>/  product photos (optimized at build)
   assets/brand/            logo files, hero/cover photos
   layouts/BaseLayout.astro head, SEO, header, footer, announcement bar

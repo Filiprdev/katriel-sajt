@@ -1,42 +1,108 @@
 ---
+import { Picture } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHeader from '../components/PageHeader.astro';
 import ProductCard from '../components/ProductCard.astro';
 import Icon from '../components/Icon.astro';
-import { getProducts, type ProductCollection } from '../lib/catalog';
+import { getProducts, collectionName, type ProductCollection } from '../lib/catalog';
 import { useI18n } from '../i18n';
 
 interface Props {
   collection: ProductCollection;
 }
 const { collection } = Astro.props;
-const { t, l } = useI18n(Astro);
-const products = (await getProducts()).filter((p) => p.data.collections.some((c) => c.id === collection.id));
-const { name, description } = collection.data;
+const { t, l, lang } = useI18n(Astro);
+const c = t.collections;
+const products = (await getProducts()).filter((p) => p.data.collections.some((x) => x.id === collection.id));
+const { description, subtitle, subtitleSr, story, storySr, credits } = collection.data;
+const name = collectionName(collection, lang);
+const intro = (lang === 'sr' ? subtitleSr : subtitle) ?? description;
+const paragraphs = lang === 'sr' && storySr.length ? storySr : story;
+
+// Meta description: first story paragraph, cut at a word boundary.
+const lead = paragraphs[0];
+const metaDescription = lead
+  ? lead.length > 160 ? `${lead.slice(0, 157).replace(/\s+\S*$/, '')}…` : lead
+  : c.pageDescription(name);
+
+// Lookbook photos: src/assets/media/collections/<id>/01.jpg, 02.jpg, ... (01 is also the cover)
+const all = import.meta.glob<{ default: ImageMetadata }>('../assets/media/collections/*/*.jpg', { eager: true });
+const photos = Object.entries(all)
+  .filter(([p]) => p.includes(`/collections/${collection.id}/`))
+  .sort(([a], [b]) => a.localeCompare(b))
+  .map(([, m]) => m.default);
 ---
 
-<BaseLayout
-  title={t.collections.pageTitle(name)}
-  description={t.collections.pageDescription(name)}
->
+<BaseLayout title={c.pageTitle(name)} description={metaDescription} ogImage={photos[0]}>
   <div class="container col-page">
     <PageHeader
       title={name}
-      intro={description}
-      breadcrumb={[{ label: t.common.home, href: l('/') }, { label: t.collections.title, href: l('/collections/') }, { label: name }]}
+      intro={intro}
+      breadcrumb={[{ label: t.common.home, href: l('/') }, { label: c.title, href: l('/collections/') }, { label: name }]}
     />
-    <div class="col-page__body">
-      {products.length ? (
+
+    {(paragraphs.length > 0 || credits.length > 0) && (
+      <section class="col-story" aria-label={c.story}>
+        <div class="col-story__text">
+          {paragraphs.map((p, i) => <p class:list={{ 'col-story__lead': i === 0 }}>{p}</p>)}
+        </div>
+        {credits.length > 0 && (
+          <aside class="col-credits" aria-labelledby="col-credits-title">
+            <h2 id="col-credits-title" class="col-credits__title">{c.credits}</h2>
+            <dl>
+              {credits.map((cr) => (
+                <div>
+                  <dt>{c.roles[cr.role]}</dt>
+                  <dd>{cr.names.join(', ')}</dd>
+                </div>
+              ))}
+            </dl>
+          </aside>
+        )}
+      </section>
+    )}
+
+    {photos.length > 0 && (
+      <section class="col-look" aria-labelledby="col-look-title">
+        <h2 id="col-look-title" class="visually-hidden">{c.lookbook}</h2>
+        <ul role="list" class="col-look__grid">
+          {photos.map((img, i) => (
+            <li>
+              <Picture
+                src={img}
+                alt={c.photoAlt(name, i + 1)}
+                formats={['webp']}
+                fallbackFormat="webp"
+                widths={[400, 600, 800, 1200].filter((w) => w <= img.width)}
+                sizes="(min-width: 1024px) 31vw, 50vw"
+                loading={i < 3 ? 'eager' : 'lazy'}
+                class="col-look__img"
+              />
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+
+    {products.length > 0 && (
+      <section class="col-page__body" aria-labelledby="col-pieces-title">
+        <h2 id="col-pieces-title" class="col-page__h2">{c.pieces}</h2>
         <ul role="list" class="grid">
           {products.map((p) => <li><ProductCard product={p} /></li>)}
         </ul>
-      ) : (
-        <div class="empty">
-          <p class="empty__title">{t.collections.empty}</p>
-          <a class="link-more" href={l('/collections/')}>{t.collections.all}<Icon name="arrow" size={18} /></a>
-        </div>
-      )}
-    </div>
+      </section>
+    )}
+
+    {products.length === 0 && photos.length === 0 ? (
+      <div class="col-page__body empty">
+        <p class="empty__title">{c.empty}</p>
+        <a class="link-more" href={l('/collections/')}>{c.all}<Icon name="arrow" size={18} /></a>
+      </div>
+    ) : (
+      <p class="col-page__back">
+        <a class="link-more" href={l('/collections/')}>{c.all}<Icon name="arrow" size={18} /></a>
+      </p>
+    )}
   </div>
 </BaseLayout>
 
@@ -45,8 +111,16 @@ const { name, description } = collection.data;
     padding-bottom: var(--section-y);
   }
   .col-page__body {
+    margin-top: 64px;
     padding-top: 48px;
     border-top: 1px solid var(--sand-2);
+  }
+  .col-page__h2 {
+    margin-bottom: 32px;
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-size: clamp(28px, 3vw, 40px);
+    line-height: 1.1;
   }
   .grid {
     display: grid;
@@ -63,5 +137,105 @@ const { name, description } = collection.data;
     font-family: var(--font-display);
     font-size: 32px;
     line-height: 1.2;
+  }
+
+  /* Story + credits */
+  .col-story {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+    gap: clamp(32px, 5vw, 88px);
+    align-items: start;
+    padding-block: 48px 56px;
+    border-top: 1px solid var(--sand-2);
+  }
+  .col-story__text {
+    max-width: 680px;
+  }
+  .col-story__text p {
+    font-size: 17px;
+    line-height: 1.7;
+    color: var(--text-2);
+  }
+  .col-story__text p + p {
+    margin-top: 16px;
+  }
+  .col-story__text .col-story__lead {
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-size: clamp(22px, 2.2vw, 30px);
+    line-height: 1.35;
+    color: var(--text);
+  }
+  .col-story__text .col-story__lead + p {
+    margin-top: 24px;
+  }
+  .col-credits__title {
+    margin-bottom: 8px;
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .col-credits div {
+    padding-block: 12px;
+    border-top: 1px solid var(--sand-2);
+  }
+  .col-credits dt {
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--gold-text);
+  }
+  .col-credits dd {
+    margin-top: 4px;
+    font-family: var(--font-display);
+    font-size: 19px;
+    line-height: 1.35;
+  }
+
+  /* Lookbook: masonry, every photo keeps its own shape */
+  .col-look {
+    padding-top: 48px;
+    border-top: 1px solid var(--sand-2);
+  }
+  .col-story + .col-look {
+    padding-top: 0;
+    border-top: 0;
+  }
+  .col-look__grid {
+    columns: 3;
+    column-gap: 16px;
+  }
+  .col-look__grid li {
+    break-inside: avoid;
+    margin-bottom: 16px;
+    background: var(--sand);
+  }
+  .col-look :global(.col-look__img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .col-page__back {
+    margin-top: 40px;
+  }
+
+  @media (max-width: 899px) {
+    .col-story {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 767px) {
+    .col-story {
+      padding-block: 32px 40px;
+    }
+    .col-look__grid {
+      columns: 2;
+      column-gap: 10px;
+    }
+    .col-look__grid li {
+      margin-bottom: 10px;
+    }
   }
 </style>

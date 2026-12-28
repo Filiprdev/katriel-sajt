@@ -2,10 +2,10 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHeader from '../components/PageHeader.astro';
 import Photo from '../components/Photo.astro';
-import { getProductCollections } from '../lib/catalog';
+import { getProductCollections, collectionName } from '../lib/catalog';
 import { useI18n } from '../i18n';
 
-const { t, l } = useI18n(Astro);
+const { t, l, lang } = useI18n(Astro);
 
 const collections = await getProductCollections();
 ---
@@ -21,8 +21,8 @@ const collections = await getProductCollections();
       {collections.map((c) => (
         <li>
           <a class="col" href={l(`/collections/${c.id}/`)}>
-            <Photo src={c.data.cover} alt="" ratio="4/5" label={`${t.common.photo} · ${c.data.name}`} />
-            <span class="col__name">{c.data.name}</span>
+            <Photo src={c.data.cover} alt="" ratio="4/5" label={`${t.common.photo} · ${collectionName(c, lang)}`} />
+            <span class="col__name">{collectionName(c, lang)}</span>
           </a>
         </li>
       ))}

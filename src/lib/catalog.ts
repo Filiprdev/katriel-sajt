@@ -69,6 +69,7 @@ export const typeLabels: Record<Lang, Record<string, Label>> = {
 };
 
 export const categoryName = (c: Category, lang: Lang) => (lang === 'sr' ? c.data.nameSr : c.data.name);
+export const collectionName = (c: ProductCollection, lang: Lang) => (lang === 'sr' && c.data.nameSr) || c.data.name;
 export const categoryIntro = (c: Category, lang: Lang) => (lang === 'sr' ? c.data.introSr : c.data.intro);
 
 /** Product URL: same pattern as the old site (prefixed with /sr for Serbian). */

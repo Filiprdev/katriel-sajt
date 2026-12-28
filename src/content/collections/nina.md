@@ -1,5 +1,10 @@
 ---
 name: "Nina"
 order: 140
-description: "[PLACEHOLDER: short story of the Nina collection]"
+cover: ../../assets/media/collections/nina/01.jpg
+credits:
+  - { role: models, names: ["Jovana Miljanović", "Nina Lajić", "Marija Krsmanović"] }
+  - { role: makeup, names: ["Tamara Marjanović"] }
+  - { role: dress, names: ["Venčanice Dar"] }
+  - { role: photographer, names: ["Tijana Žišić"] }
 ---

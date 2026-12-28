@@ -21,15 +21,20 @@ export async function getTryOnProduct(slug: string): Promise<TryOnProduct | unde
 }
 
 const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]', '::1']);
+/** Addresses FASHN cannot reach: this computer and the local network (phone testing via 192.168.x.x). */
+const isLocalHost = (host: string) =>
+  LOCAL_HOSTS.has(host) ||
+  host.endsWith('.local') ||
+  /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(host);
 const MIME: Record<string, string> = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp' };
 
 /**
  * Production: an absolute URL FASHN can fetch (SITE_URL, else the deployment's own origin).
- * Local dev: FASHN cannot reach localhost, so the file is read from public/ and sent as base64.
+ * Local dev (localhost or the local network): FASHN cannot reach it, so the file is read from public/ and sent as base64.
  */
 export async function productImageInput(product: TryOnProduct, requestUrl: URL): Promise<string> {
   const base = siteUrl ? new URL(siteUrl) : requestUrl;
-  if (!LOCAL_HOSTS.has(base.hostname)) return new URL(product.image, base.origin).href;
+  if (!isLocalHost(base.hostname)) return new URL(product.image, base.origin).href;
 
   const { readFile } = await import('node:fs/promises');
   const { join } = await import('node:path');
