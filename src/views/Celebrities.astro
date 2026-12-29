@@ -6,6 +6,7 @@ import CelebCard from '../components/CelebCard.astro';
 import VideoCard from '../components/VideoCard.astro';
 import { celebrities, celebrityGroups } from '../data/celebrities';
 import { useI18n } from '../i18n';
+import { Picture } from 'astro:assets';
 
 const { t, l } = useI18n(Astro);
 const c = t.celebs;
@@ -36,6 +37,9 @@ const rows = [
   { cls: 'videos__row', items: allVideos.filter((x) => x.video.ratio === '3/4' || x.video.ratio === '1/1') },
   { cls: 'videos__row videos__row--wide', items: allVideos.filter((x) => x.video.ratio === '16/9') },
 ].filter((r) => r.items.length > 0);
+const ourGirls = Object.entries(import.meta.glob<{ default: ImageMetadata }>('../assets/media/our-girls/*.jpg', { eager: true }))
+  .sort(([a], [b]) => a.localeCompare(b))
+  .map(([, m]) => m.default);
 const ogImage = celebrities.find((p) => p.home === 1)?.photos[0];
 ---
 
@@ -47,6 +51,7 @@ const ogImage = celebrities.find((p) => p.home === 1)?.photos[0];
         {groups.map((g) => (
           <li><a href={`#${g.category}`}>{c.groups[g.category]} <span>{g.people.length}</span></a></li>
         ))}
+        {ourGirls.length > 0 && <li><a href="#our-girls">{c.ourGirlsTitle} <span>{ourGirls.length}</span></a></li>}
         {allVideos.length > 0 && <li><a href="#videos">{c.videosTitle} <span>{allVideos.length}</span></a></li>}
       </ul>
     </nav>
@@ -70,6 +75,22 @@ const ogImage = celebrities.find((p) => p.home === 1)?.photos[0];
       </div>
     </section>
   ))}
+
+  {ourGirls.length > 0 && (
+    <section id="our-girls" class:list={['section', 'our-girls', { 'section--stone': sections.length % 2 === 1 }]} aria-labelledby="our-girls-title">
+      <div class="container">
+        <h2 id="our-girls-title" class="h-section group__title">{c.ourGirlsTitle}</h2>
+        <p class="our-girls__intro">{c.ourGirlsIntro}</p>
+        <ul role="list" class="our-girls__grid">
+          {ourGirls.map((img, i) => (
+            <li>
+              <Picture src={img} alt={c.ourGirlsAlt(i + 1)} formats={['webp']} fallbackFormat="webp" widths={[300, 450, 600, 900].filter((w) => w <= img.width)} sizes="(min-width: 1024px) 23vw, 50vw" loading="lazy" class="our-girls__img" />
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
 
   {allVideos.length > 0 && (
     <section id="videos" class="section videos on-dark" aria-labelledby="videos-title">
@@ -96,6 +117,35 @@ const ogImage = celebrities.find((p) => p.home === 1)?.photos[0];
 </BaseLayout>
 
 <style>
+  .our-girls__intro {
+    max-width: 640px;
+    margin: -8px 0 32px;
+    font-size: 17px;
+    color: var(--text-2);
+  }
+  .our-girls__grid {
+    columns: 4;
+    column-gap: 14px;
+  }
+  .our-girls__grid li {
+    break-inside: avoid;
+    margin-bottom: 14px;
+    background: var(--sand);
+  }
+  .our-girls :global(.our-girls__img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  @media (max-width: 899px) {
+    .our-girls__grid {
+      columns: 2;
+      column-gap: 10px;
+    }
+    .our-girls__grid li {
+      margin-bottom: 10px;
+    }
+  }
   .jump {
     padding-bottom: 32px;
   }

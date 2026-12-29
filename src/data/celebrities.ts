@@ -33,7 +33,7 @@ const video = (file: string, ratio: VideoRatio, folder = 'celebrities') => ({
   ratio,
 });
 
-export const celebCategories = ['singer', 'actor', 'rapper', 'tv-host', 'influencer', 'model', 'athlete', 'other', 'unknown'] as const;
+export const celebCategories = ['singer', 'actor', 'rapper', 'tv-host', 'influencer', 'model', 'dancer', 'athlete', 'other', 'unknown'] as const;
 export type CelebCategory = (typeof celebCategories)[number];
 type VideoRatio = '9/16' | '3/4' | '1/1' | '16/9';
 
@@ -106,7 +106,7 @@ const entries: Entry[] = [
   },
   {
     id: 'hurricane', name: 'Hurricane', category: 'singer',
-    source: 'hurricane_pevacice_saradnja (all 5)',
+    source: 'hurricane_pevacice_saradnja (all 5); hurricane-6 = Drive Huricane novi sastav',
   },
 
   // Actors
@@ -131,11 +131,51 @@ const entries: Entry[] = [
     source: 'miss_evrope_naslovna (Vogueria Life cover, August 2020)',
   },
 
-  // Not named yet: the client needs to tell us who these are and what they do.
-  { id: 'p06', name: null, category: 'unknown', source: 'image00372' },
-  { id: 'p02', name: null, category: 'unknown', source: 'image00110' },
-  { id: 'p04', name: null, category: 'unknown', source: 'image00289' },
-  { id: 'p07', name: null, category: 'unknown', source: 'image00377' },
+  // Added from the Drive folder (singer)
+  { id: 'adina', name: 'Adina', category: 'singer', source: 'Drive Katriel 2026-12-28' },
+  { id: 'ariza', name: 'Ariza', category: 'singer', source: 'Drive Katriel 2026-12-28' },
+  { id: 'dusica-grabovic', name: 'Dušica Grabović', category: 'singer', source: 'Drive Katriel 2026-12-28' },
+  { id: 'jeca-sasha', name: 'Jeca Sasha', category: 'singer', source: 'Drive Katriel 2026-12-28' },
+  { id: 'ksenija-knezevic', name: 'Ksenija Knežević', category: 'singer', source: 'Drive Katriel 2026-12-28' },
+  { id: 'ljupka-stevic', name: 'Ljupka Stević', category: 'singer', source: 'Drive Katriel 2026-12-28' },
+  { id: 'mimi', name: 'Mimi', category: 'singer', source: 'Drive Katriel 2026-12-28' },
+  { id: 'mina-vrbaski', name: 'Mina Vrbaški', category: 'singer', source: 'Drive Katriel 2026-12-28' },
+  { id: 'nevena-ivanovic', name: 'Nevena Ivanović', category: 'singer', source: 'Drive Katriel 2026-12-28' },
+  { id: 'nikolina-kovac', name: 'Nikolina Kovač', category: 'singer', source: 'Drive Katriel 2026-12-28' },
+  { id: 'rialda', name: 'Rialda', category: 'singer', source: 'Drive Katriel 2026-12-28' },
+  { id: 'saska-jugovic', name: 'Saška Jugović', category: 'singer', source: 'Drive Katriel 2026-12-28' },
+  { id: 'sofija-peric', name: 'Sofija Perić', category: 'singer', source: 'Drive Katriel 2026-12-28' },
+  { id: 'tara', name: 'Tara', category: 'singer', source: 'Drive Katriel 2026-12-28' },
+  // Added from the Drive folder (actor)
+  { id: 'jelena-moor', name: 'Jelena Moor', category: 'actor', source: 'Drive Katriel 2026-12-28' },
+  { id: 'miona', name: 'Miona', category: 'actor', source: 'Drive Katriel 2026-12-28' },
+  // Added from the Drive folder (tv-host)
+  { id: 'tijana-stoisavljevic', name: 'Tijana Stoisavljević', category: 'tv-host', source: 'Drive Katriel 2026-12-28' },
+  { id: 'ana-sevic', name: 'Ana Šević', category: 'tv-host', source: 'Drive Katriel 2026-12-28' },
+  { id: 'andjela-asanin', name: 'Anđela Asanin', category: 'tv-host', source: 'Drive Katriel 2026-12-28' },
+  { id: 'bojana-ristivojevic', name: 'Bojana Ristivojević', category: 'tv-host', source: 'Drive Katriel 2026-12-28' },
+  { id: 'jovana-joksimovic', name: 'Jovana Joksimović', category: 'tv-host', source: 'Drive Katriel 2026-12-28' },
+  { id: 'sanja-marinkovic', name: 'Sanja Marinković', category: 'tv-host', source: 'Drive Katriel 2026-12-28' },
+  // Added from the Drive folder (influencer)
+  { id: 'ana-stojanovic', name: 'Ana Stojanović', category: 'influencer', source: 'Drive Katriel 2026-12-28' },
+  { id: 'jelena-coe', name: 'Jelena Coe', category: 'influencer', source: 'Drive Katriel 2026-12-28' },
+  { id: 'jovana-miljanovic', name: 'Jovana Miljanović', category: 'influencer', source: 'Drive Katriel 2026-12-28' },
+  { id: 'kija-kockar', name: 'Kija Kockar', category: 'influencer', source: 'Drive Katriel 2026-12-28' },
+  { id: 'koko', name: 'Koko', category: 'influencer', source: 'Drive Katriel 2026-12-28' },
+  { id: 'marija-ignjatovic', name: 'Marija Ignjatović', category: 'influencer', source: 'Drive Katriel 2026-12-28' },
+  { id: 'marija-lakic', name: 'Marija Lakić', category: 'influencer', source: 'Drive Katriel 2026-12-28' },
+  { id: 'milica-comiq', name: 'Milica Comiq', category: 'influencer', source: 'Drive Katriel 2026-12-28' },
+  { id: 'nina-penna', name: 'Nina Penna', category: 'influencer', source: 'Drive Katriel 2026-12-28' },
+  { id: 'sofija-sasic', name: 'Sofija Sasić', category: 'influencer', source: 'Drive Katriel 2026-12-28' },
+  { id: 'vesna-jerkovic', name: 'Vesna Jerković', category: 'influencer', source: 'Drive Katriel 2026-12-28' },
+  // Added from the Drive folder (model)
+  { id: 'anika-bozic', name: 'Anika Božić', category: 'model', source: 'Drive Katriel 2026-12-28' },
+  { id: 'bojana-drobnjak', name: 'Bojana Drobnjak', category: 'model', source: 'Drive Katriel 2026-12-28' },
+  { id: 'cherim-wangi', name: 'Cherim Wangi', category: 'model', source: 'Drive Katriel 2026-12-28' },
+  { id: 'gle-oviedo', name: 'Gle Oviedo', category: 'model', source: 'Drive Katriel 2026-12-28' },
+  { id: 'sofija-bjegovic', name: 'Sofija Bjegović', category: 'model', source: 'Drive Katriel 2026-12-28' },
+  // Added from the Drive folder (dancer)
+  { id: 'oxana-kardas', name: 'Oxana Kardas', category: 'dancer', source: 'Drive Katriel 2026-12-28' },
 ];
 
 export const celebrities: Celebrity[] = entries.map((e) => {

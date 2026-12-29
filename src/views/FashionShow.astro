@@ -12,6 +12,7 @@ import posterCh1 from '../assets/media/posters/chapter-1.jpg';
 import posterCh2 from '../assets/media/posters/chapter-2.jpg';
 import posterCh3 from '../assets/media/posters/chapter-3.jpg';
 import posterCh4 from '../assets/media/posters/chapter-4.jpg';
+import Photo from '../components/Photo.astro';
 
 const { t, l } = useI18n(Astro);
 const s = t.show;
@@ -24,6 +25,16 @@ const showFilms = [
   { src: '/media/show/runway.mp4', poster: posterRunway, title: s.runway, caption: s.runwayText },
   { src: '/media/show/program.mp4', poster: posterProgram, title: s.program, caption: s.programText },
   { src: '/media/show/backstage.mp4', poster: posterBackstage, title: s.backstage, caption: s.backstageText },
+];
+const runwayFiles = import.meta.glob<{ default: ImageMetadata }>('../assets/media/runway/*.jpg', { eager: true });
+const runwayPhoto = (key: string) => runwayFiles[`../assets/media/runway/${key}-1.jpg`].default;
+const runways = [
+  { ...s.runways.leadership, image: runwayPhoto('leadership') },
+  { ...s.runways.milano, image: runwayPhoto('milano') },
+  { ...s.runways.prezivela, image: runwayPhoto('prezivela') },
+  { ...s.runways.sandra, image: runwayPhoto('sandra-stanic') },
+  { ...s.runways.stefan2018, image: runwayPhoto('stefan-djokovic-2018') },
+  { ...s.runways.stefan2022, image: runwayPhoto('stefan-djokovic-2022') },
 ];
 const chapters = [
   { n: 'I', src: '/media/story/chapter-1.mp4', poster: posterCh1 },
@@ -135,6 +146,24 @@ const chapters = [
     </div>
   </section>
 
+  <!-- Other runways -->
+  <section class="section runways" aria-labelledby="runways-title">
+    <div class="container">
+      <SectionHeading eyebrow={s.runwaysEyebrow} title={s.runwaysTitle} id="runways-title" />
+      <p class="runways__intro">{s.runwaysIntro}</p>
+      <ul role="list" class="runways__grid">
+        {runways.map((r) => (
+          <li class="runway">
+            <Photo src={r.image} alt={s.runwayAlt(r.name)} ratio="4/5" sizes="(min-width: 1024px) 30vw, 50vw" widths={[360, 540, 720, 1080]} />
+            <p class="runway__meta">{r.meta}</p>
+            <h3 class="runway__name">{r.name}</h3>
+            <p class="runway__text">{r.text}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
   <section class="section">
     <div class="container show__cta">
       <a class="btn btn--primary" href={l('/shop/clothing/')}>{s.shopLooks}</a>
@@ -144,6 +173,51 @@ const chapters = [
 </BaseLayout>
 
 <style>
+  .runways__intro {
+    max-width: 640px;
+    margin: -8px 0 36px;
+    font-size: 17px;
+    color: var(--text-2);
+  }
+  .runways__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 40px 24px;
+  }
+  .runway {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .runway > :global(.photo) {
+    width: 100%;
+    margin-bottom: 8px;
+  }
+  .runway__meta {
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--gold-text);
+  }
+  .runway__name {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 26px;
+    line-height: 1.2;
+  }
+  .runway__text {
+    font-size: 16px;
+    color: var(--text-2);
+  }
+  @media (max-width: 899px) {
+    .runways__grid {
+      grid-template-columns: 1fr 1fr;
+      gap: 32px 14px;
+    }
+    .runway__name {
+      font-size: 21px;
+    }
+  }
   .show__details {
     margin-top: -20px;
     padding-bottom: 8px;

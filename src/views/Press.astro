@@ -15,6 +15,23 @@ import pennaAtelier from '../assets/media/collabs/penna-atelier-1.jpg';
 import nikolaVelikovic from '../assets/media/collabs/nikola-velikovic-1.jpg';
 import alinaHernandez from '../assets/media/bridal/02-dock-twirl.jpg';
 import littleSoul from '../assets/media/kids/01-little-soul.jpg';
+import biljana from '../assets/media/collabs/biljana-tipsarevic-1.jpg';
+import marijaVitez from '../assets/media/collabs/marija-vitez-1.jpg';
+import mihano from '../assets/media/collabs/mihano-momosa-1.jpg';
+import brandDg from '../assets/media/brands/dg-1.jpg';
+import brandEterna from '../assets/media/brands/eterna-1.jpg';
+import brandFreestyler from '../assets/media/brands/freestyler-1.jpg';
+import brandGeorge from '../assets/media/brands/george-book-1.jpg';
+import brandRose from '../assets/media/brands/radical-rose-1.jpg';
+import brandSlot from '../assets/media/brands/slot-club-favorit-1.jpg';
+import awardFive from '../assets/press/award-five-years.jpg';
+import awardAuthorial from '../assets/press/award-authorial.jpg';
+import awardOriginal from '../assets/press/award-original.jpg';
+import coverGrazia from '../assets/press/grazia-cover.jpg';
+import coverLepota from '../assets/press/lepota-zdravlje-cover.jpg';
+import coverBazaarNevena from '../assets/press/bazaar-nevena-ivanovic.jpg';
+import coverBazaar1500 from '../assets/press/bazaar-jelena-moor-teodora-bjelica.jpg';
+import danasColumn from '../assets/press/danas-column.jpg';
 import InterviewCard from '../components/InterviewCard.astro';
 import { interviews } from '../data/interviews';
 import { site } from '../../config/site';
@@ -29,6 +46,29 @@ const collabs = [
   { name: 'Nikola Veliković', role: p.roles.designer, image: nikolaVelikovic, text: p.collabs.velikovic },
   { name: 'Alina Hernandez', image: alinaHernandez, text: p.collabs.alina, link: { href: l('/shop/bridal/'), label: p.seeBridal } },
   { name: 'Little Soul by Sonja', role: p.roles.photographer, image: littleSoul, text: p.collabs.littleSoul, link: { href: l('/shop/kids/'), label: p.seeKids } },
+  { name: 'Biljana Tipsarević', role: p.roles.designer, image: biljana, text: p.collabs.biljana },
+  { name: 'Marija Vitez', role: p.roles.designer, image: marijaVitez, text: p.collabs.vitez },
+  { name: 'Mihano Momosa', role: p.roles.designer, image: mihano, text: p.collabs.mihano },
+];
+const brands = [
+  { name: 'D&G', image: brandDg, text: p.brands.dg },
+  { name: 'Eterna hospital', image: brandEterna, text: p.brands.eterna },
+  { name: 'Freestyler', image: brandFreestyler, text: p.brands.freestyler },
+  { name: 'George Book', image: brandGeorge, text: p.brands.georgeBook },
+  { name: 'Radical Rose', image: brandRose, text: p.brands.radicalRose },
+  { name: 'Slot club Favorit', image: brandSlot, text: p.brands.slotClub },
+];
+const awards = [
+  { title: p.awards.original, by: 'Balkan Awards', image: awardOriginal },
+  { title: p.awards.authorial, by: 'Balkan Awards', image: awardAuthorial },
+  { title: p.awards.fiveYears, image: awardFive },
+];
+const covers = [
+  { ...p.covers.grazia, image: coverGrazia },
+  { ...p.covers.bazaar1500, image: coverBazaar1500 },
+  { ...p.covers.bazaarNevena, image: coverBazaarNevena },
+  { ...p.covers.lepota, image: coverLepota },
+  { ...p.covers.danas, image: danasColumn },
 ];
 const FIRST = 6; // interviews visible before "Show all"
 const formatDate = (iso: string) =>
@@ -113,6 +153,30 @@ const formatDate = (iso: string) =>
           <p class="article__summary">{p.vogueria.summary}</p>
         </article>
       </div>
+      <h3 class="covers__title">{p.coversTitle}</h3>
+      <ul role="list" class="covers">
+        {covers.map((c) => (
+          <li class="cover">
+            <Photo src={c.image} alt={p.coverAlt(c.publication)} ratio="3/4" sizes="(min-width: 1024px) 18vw, 50vw" widths={[300, 450, 600, 900]} />
+            <p class="article__meta">{c.publication}</p>
+            <p class="collab__text">{c.text}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="press-page__block awards" aria-labelledby="awards-title">
+      <h2 id="awards-title" class="press-page__title">{p.awardsTitle}</h2>
+      <p class="collabs__intro">{p.awardsIntro}</p>
+      <ul role="list" class="awards__grid">
+        {awards.map((a) => (
+          <li class="collab">
+            <Photo src={a.image} alt={p.awardAlt(a.title)} ratio="4/5" sizes="(min-width: 1024px) 30vw, 100vw" widths={[360, 540, 720, 1080]} />
+            {a.by && <p class="article__meta">{a.by}</p>}
+            <h3 class="award__title">{a.title}</h3>
+          </li>
+        ))}
+      </ul>
     </section>
 
     <section class="press-page__block collabs" aria-labelledby="collabs-title">
@@ -126,6 +190,20 @@ const formatDate = (iso: string) =>
             <h3 class="collab__name">{c.name}</h3>
             <p class="collab__text">{c.text}</p>
             {c.link && <a class="link-more" href={c.link.href}>{c.link.label}<Icon name="arrow" size={18} /></a>}
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="press-page__block collabs" aria-labelledby="brands-title">
+      <h2 id="brands-title" class="press-page__title">{p.brandsTitle}</h2>
+      <p class="collabs__intro">{p.brandsIntro}</p>
+      <ul role="list" class="collabs__grid brands__grid">
+        {brands.map((b) => (
+          <li class="collab">
+            <Photo src={b.image} alt={p.brandAlt(b.name)} ratio="4/5" sizes="(min-width: 1024px) 30vw, 50vw" widths={[360, 540, 720]} />
+            <h3 class="collab__name">{b.name}</h3>
+            <p class="collab__text">{b.text}</p>
           </li>
         ))}
       </ul>
@@ -342,6 +420,60 @@ const formatDate = (iso: string) =>
   .collab__text {
     font-size: 16px;
     color: var(--text-2);
+  }
+  .covers__title {
+    margin: 56px 0 24px;
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .covers {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 32px 20px;
+  }
+  .cover {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .cover > :global(.photo) {
+    width: 100%;
+    margin-bottom: 6px;
+  }
+  .awards {
+    margin-top: var(--section-y);
+  }
+  .awards__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 40px 24px;
+  }
+  .award__title {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 22px;
+    line-height: 1.3;
+  }
+  .brands__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  @media (max-width: 1023px) {
+    .covers {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .awards__grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  @media (max-width: 599px) {
+    .covers,
+    .awards__grid {
+      grid-template-columns: 1fr 1fr;
+      gap: 28px 14px;
+    }
   }
   @media (max-width: 1023px) {
     .print__grid {
